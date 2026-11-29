@@ -26,6 +26,10 @@ Lo que no esté en el Excel aparece como "Precio a consultar" y se puede pedir i
 ## Próximamente
 En `index.html`, `PROXIMAMENTE=["comederos"]` muestra los comederos como "Próximamente" (sin precios ni pedidos) y la web abre en Lámparas. Para activarlos, cambia a `PROXIMAMENTE=[]`.
 
+## Promo de lanzamiento
+En `index.html`, `PROMO={activa:true,pct:15,cupos:5}`: 15% de descuento en las primeras 5 lámparas. La franja de arriba muestra cuántas quedan, las tarjetas muestran el precio con descuento y el descuento se aplica en el carrito, en el mensaje de WhatsApp y en "Pedidos Web" (nota `[Promo 15% xN]`).
+Las lámparas se cuentan con `script-promo.gs` (pegarlo en el Apps Script): cuentan los pedidos `EST-` de "Pedidos Web" con Estado **Pagado**, Imprimiendo, Enviado o Entregado. Al llegar a 5 la promo se apaga sola.
+
 ## Publicar
 1. Crear un repo nuevo en GitHub (ej. `estrato-tienda`) y subir esta carpeta.
 2. Settings → Pages → main, / (root).

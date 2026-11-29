@@ -130,6 +130,11 @@ footer a{color:var(--crema)}
 .door.dc .soon{background:#fff;color:var(--naranja2)}
 .tabs .soon{margin-left:6px;padding:1px 7px;font-size:11px}
 @media(max-width:520px){.tabs .soon{display:none}}
+.promo{background:var(--naranja);color:#fff;text-align:center;padding:10px max(5vw,16px);font-weight:500;font-size:15px}
+.promo b{font-weight:700}.promo .q{display:inline-block;background:#fff;color:var(--naranja2);border-radius:999px;padding:1px 10px;margin-left:8px;font-weight:700;font-size:13px}
+.price s{font-weight:500;font-size:14px;color:var(--mute);margin-right:6px}
+.off{display:inline-block;background:var(--naranja);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.li.dsc span{color:var(--naranja2);font-weight:600}
 .door .go{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:#fff;color:var(--cacao);font-weight:600}
 .door img.ph{border-radius:14px;filter:none;box-shadow:0 14px 28px rgba(0,0,0,.35)}
 .door img{width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
@@ -161,6 +166,7 @@ footer a{color:var(--crema)}
   <a class="logo" href="#inicio" aria-label="Estrato, inicio"><span class="mark"><i></i><i></i><i></i></span><span><b>estrato</b><small>OBJETOS EN CAPAS</small></span></a>
   <nav class="tabs" id="tabs" aria-label="Colecciones"><a href="#lamparas" data-c="lamparas">Lámparas</a><a href="#comederos" data-c="comederos" id="tab-comederos">Comederos</a><a href="#pedir" class="pl">Cómo pedir</a></nav>
 </div></header>
+<div class="promo" id="promo" hidden></div>
 <section class="home band" id="inicio"><div class="wrap">
   <h1>Lo que vive en tu casa merece <span class="s">un nombre.</span></h1>
   <p class="lead">Dos colecciones impresas capa por capa en Lima, en el color que elijas.</p>
@@ -232,6 +238,10 @@ const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3
 */
 /* Colecciones que se muestran como "Próximamente" (sin precios ni pedidos). Para activar comederos, deja la lista vacía: [] */
 const PROXIMAMENTE=["comederos"];
+/* PROMO DE LANZAMIENTO: % de descuento en las primeras N lámparas pagadas.
+   El script cuenta las lámparas de "Pedidos Web" con Estado Pagado/Imprimiendo/Enviado/Entregado.
+   Para apagarla antes, pon activa:false. */
+const PROMO={activa:true,pct:15,cupos:5};
 const PRONTO=id=>PROXIMAMENTE.includes(id);
 const PRECIOS_BASE={ /* "cumbre-S":79 , "panal-Única":129 */ };
 /* =================================================================== */
@@ -266,6 +276,13 @@ const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").tr
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>n.toFixed(2).replace(/\.00$/,"");
 const $=id=>document.getElementById(id);
+let vendidas=0;
+const quedan=()=>PROMO.activa?Math.max(0,PROMO.cupos-vendidas):0,promoOn=()=>quedan()>0;
+const dprice=p=>Math.round(p*(1-PROMO.pct/100)*2)/2;
+/* descuento del carrito: se aplica a las lámparas más baratas, hasta las que quedan */
+function promoCart(){if(!promoOn())return{n:0,monto:0};const u=[];
+ for(const l of cart){const x=line(l);if(x.d.cat==="lamparas"&&x.s&&x.s.price!=null)for(let i=0;i<l.q;i++)u.push(x.s.price)}
+ u.sort((a,b)=>a-b);const t=u.slice(0,quedan());return{n:t.length,monto:t.reduce((a,p)=>a+p-dprice(p),0)}}
 /* catálogo plano */
 const DATA=[];CATS.forEach(c=>c.items.forEach((it,i)=>DATA.push({id:it[0],img:"fotos/"+it[0]+".webp",name:it[1],desc:it[2],desc0:it[2],cat:c.id,catName:c.name,ord:i,sizes:(it[3]||[["Única",""]]).map(s=>({k:s[0],d:s[1],price:null,sku:"",days:0}))})));
 const byId=id=>DATA.find(d=>d.id===id);
@@ -312,7 +329,7 @@ let cat=CATS.map(c=>c.id).find(id=>!PRONTO(id))||"comederos";
 function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO(d.cat);
  return `<article class="card"><div class="art"><img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${d.catName==="Lámparas"?"Lámpara":"Comedero"} ${esc(d.name)}" loading="lazy"></div>
  <div class="body"><h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><span class="sizes">${many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
- <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`:`<span class="price q">Precio a consultar</span>`}${soon?"":`<span class="eta">Hecho a pedido</span>`}</div>
+ <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(d.cat==="lamparas"&&promoOn()?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`<span class="price q">Precio a consultar</span>`}${soon||(d.cat==="lamparas"&&promoOn()&&p!=null)?"":`<span class="eta">Hecho a pedido</span>`}</div>
  ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":"Elegir color"}</button>`}</div></article>`}
 function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
@@ -335,7 +352,8 @@ const save=()=>{try{localStorage.setItem("estrato-cart",JSON.stringify(cart))}ca
 let cur=null,qty=1,c1="",c2="",size="";
 const swHTML=sel=>ALLC.map(([n,h])=>`<button type="button" aria-pressed="${n===sel}" aria-label="${n}" title="${n}" data-n="${n}" style="background:${h}"></button>`).join("");
 function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?"S/ "+money(s.price):"Precio a consultar"}</small></button>`).join("")}
-function sub(){const s=cur.sizes.find(z=>z.k===size);$("adds").textContent=(s&&s.price!=null?"S/ "+money(s.price)+" por unidad":"Precio a consultar")+" · hecho a pedido"}
+function sub(){const s=cur.sizes.find(z=>z.k===size),pr=cur.cat==="lamparas"&&promoOn();
+ $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):"Precio a consultar")+" · hecho a pedido"}
 function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=(com?"Comedero ":"Lámpara ")+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":"";drawSizes();sub();
@@ -358,7 +376,8 @@ const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,lab
 function drawCart(){const n=cart.reduce((a,l)=>a+l.q,0);$("cartn").textContent=n;$("cartbtn").hidden=!n;
  let tot=0,pend=0;$("lines").innerHTML=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;
   return `<div class="li"><span><b>${l.q} × ${esc(x.label)}</b> · ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}</span><button class="rm" type="button" data-i="${i}">Quitar</button><small>${esc(["Color: "+l.c1+(l.c2?" + "+l.c2:""),l.txt&&"Nombre: "+l.txt].filter(Boolean).join(" · "))}</small></div>`}).join("")||'<p class="sub">Tu pedido está vacío.</p>';
- $("ctot").textContent="S/ "+money(tot);$("totnote").textContent=pend?"Más "+pend+(pend===1?" pieza":" piezas")+" con precio por confirmar.":"";msg()}
+ const P=promoCart();if(P.n)$("lines").insertAdjacentHTML("beforeend",`<div class="li dsc"><span>Lanzamiento −${PROMO.pct}% en ${P.n} ${P.n===1?"lámpara":"lámparas"} · −S/ ${money(P.monto)}</span></div>`);
+ $("ctot").textContent="S/ "+money(tot-P.monto);$("totnote").textContent=[pend?"Más "+pend+(pend===1?" pieza":" piezas")+" con precio por confirmar.":"",P.n?"El descuento se confirma al pagar, mientras queden cupos.":""].filter(Boolean).join(" ");msg()}
 const F=["cname","cphone","cdel","caddr","cdist","cref","cdate","cnote"];
 try{const s=JSON.parse(localStorage.getItem("estrato-cli")||"{}");for(const k of F)if(s[k])$(k).value=s[k]}catch(e){}
 const v=k=>$(k).value.trim();
@@ -370,7 +389,7 @@ function text(){const dl=v("cdel")==="Delivery";let tot=0,pend=0;
  const L=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;return `${i+1}. ${x.label} x${l.q} | Color: ${l.c1}${l.c2?" + "+l.c2:""}${l.txt?' | Nombre: "'+l.txt+'"':""} | ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}`});
  return ["*PEDIDO ESTRATO*","Pedido: "+code,"","*Cliente*","Nombre: "+v("cname"),"Celular: "+v("cphone"),"Entrega: "+(dl?"Envío a domicilio":"Recojo en taller"),
   ...(dl?["Dirección: "+v("caddr"),"Distrito: "+v("cdist"),...(v("cref")?["Referencia: "+v("cref")]:[])]:[]),...(v("cdate")?["Lo necesita para: "+v("cdate")]:[]),
-  "","*Productos*",...L,"","Total referencial: S/ "+money(tot)+(pend?" + "+pend+" por cotizar":"")+(dl?" + envío":""),...(v("cnote")?["","Comentarios: "+v("cnote")]:[])].join("\n")}
+  "","*Productos*",...L,...(promoCart().n?["Descuento lanzamiento "+PROMO.pct+"% ("+promoCart().n+(promoCart().n===1?" lámpara":" lámparas")+"): -S/ "+money(promoCart().monto)]:[]),"","Total referencial: S/ "+money(tot-promoCart().monto)+(pend?" + "+pend+" por cotizar":"")+(dl?" + envío":""),...(v("cnote")?["","Comentarios: "+v("cnote")]:[])].join("\n")}
 function msg(){$("addrbox").hidden=v("cdel")!=="Delivery";const s=$("send");
  if(check()){s.removeAttribute("href");s.setAttribute("aria-disabled","true");s.style.opacity=".55"}
  else{s.href="https://wa.me/"+WSP+"?text="+encodeURIComponent(text());s.removeAttribute("aria-disabled");s.style.opacity=""}
@@ -386,12 +405,13 @@ for(const o of [$("addov"),$("cartov")])o.addEventListener("click",e=>{if(e.targ
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("addov").hidden=true;$("cartov").hidden=true}});
 /* anota el pedido en la pestaña "Pedidos Web" del mismo Excel (código EST-...) */
 function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"EST-"+l.id,name:x.label,q:l.q,col:l.c1+(l.c2?" + "+l.c2:""),txt:l.txt}});
- const total=cart.reduce((a,l)=>a+(line(l).sub||0),0);
- fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:v("cdate"),note:"[Estrato] "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
-function refresh(){for(const c of CATS)$("n-"+c.id).textContent=PRONTO(c.id)?"Próximamente":"Ver los "+DATA.filter(d=>d.cat===c.id).length+" modelos";
+ const P=promoCart(),total=cart.reduce((a,l)=>a+(line(l).sub||0),0)-P.monto;
+ fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:v("cdate"),note:"[Estrato]"+(P.n?"[Promo "+PROMO.pct+"% x"+P.n+"]":"")+" "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
+function drawPromo(){const b=$("promo"),q=quedan();b.hidden=!q;if(q)b.innerHTML=`<b>Lanzamiento Estrato:</b> ${PROMO.pct}% de descuento en las primeras ${PROMO.cupos} lámparas<span class="q">${q===1?"queda 1":"quedan "+q}</span>`}
+function refresh(){drawPromo();for(const c of CATS)$("n-"+c.id).textContent=PRONTO(c.id)?"Próximamente":"Ver los "+DATA.filter(d=>d.cat===c.id).length+" modelos";
  $("tab-comederos").innerHTML="Comederos"+(PRONTO("comederos")?'<span class="soon">Pronto</span>':"");render();drawCart()}
 applyPrices([]);if(CATS.some(c=>c.id===location.hash.slice(1)))cat=location.hash.slice(1);refresh();
-function live(){if(API)fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.items))return;applyPrices(j.items);if(pend.length){cart.push(...pend.filter(okLine));pend=[];save()}if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{})}
+function live(){if(API)fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.items))return;applyPrices(j.items);if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(pend.length){cart.push(...pend.filter(okLine));pend=[];save()}if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{})}
 live();setInterval(live,300000);
 </script>
 </body>
