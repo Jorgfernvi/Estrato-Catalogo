@@ -88,6 +88,9 @@ footer a{color:var(--crema)}
 .panel input,.panel textarea,.panel select{width:100%}
 .pimg{height:170px;display:flex;justify-content:center;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2));border-radius:14px;padding:10px}
 .pimg img{max-height:100%;max-width:100%;object-fit:contain}
+/* fotos propias (EST-xxx): completas, sin recorte, sobre fondo cacao */
+.art:has(img.full){padding:0;background:#2c2018}.art img.full{filter:none}
+.pimg:has(img.full){padding:0;background:#2c2018;height:230px}.pimg img.full{border-radius:14px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{font:500 15px Outfit,sans-serif;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--tinta);cursor:pointer;text-align:left}
 .opts button small{display:block;font-size:12px;color:var(--mute)}
@@ -203,7 +206,7 @@ footer a{color:var(--crema)}
 </div></div>
 <footer class="band"><div class="wrap"><span>Estrato · Objetos en capas · Lima, Perú</span><span id="upd"></span></div></footer>
 <script>
-function imgErr(el){const fb=el.dataset.fb;if(fb&&!el.src.endsWith(fb)){el.src=fb}else{el.onerror=null;el.src="icono.png"}}
+function imgErr(el){const fb=el.dataset.fb;if(fb&&!el.src.endsWith(fb)){el.classList.remove("full");el.src=fb}else{el.onerror=null;el.src="icono.png"}}
 /* ===================== CONFIGURACIÓN DE ESTRATO ===================== */
 const SHOP={name:"Estrato"};
 const WSP="51922128784"; /* WhatsApp con código de país, solo dígitos */
@@ -292,7 +295,7 @@ const minP=d=>{const p=d.sizes.map(s=>s.price).filter(v=>v!=null);return p.lengt
 const GUIDE={S:["10 cm","14 cm · 400 ml","hasta 8 kg","Gatos, Shih Tzu, Pomerania"],M:["15 cm","16 cm · 700 ml","8 a 20 kg","Cocker, Beagle, Schnauzer"],L:["20 cm","18 cm · 1 L","20 a 35 kg","Labrador, Golden, Husky"]};
 let cat="comederos";
 function card(d){const p=minP(d),many=d.sizes.length>1;
- return `<article class="card"><div class="art"><img src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${d.catName==="Lámparas"?"Lámpara":"Comedero"} ${esc(d.name)}" loading="lazy"></div>
+ return `<article class="card"><div class="art"><img class="${/\/EST-/i.test(d.photo||d.img)?"full":""}" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${d.catName==="Lámparas"?"Lámpara":"Comedero"} ${esc(d.name)}" loading="lazy"></div>
  <div class="body"><h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><span class="sizes">${many?"Tallas "+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${p!=null?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`:`<span class="price q">Precio a consultar</span>`}<span class="eta">Hecho a pedido</span></div>
  <button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":"Elegir color"}</button></div></article>`}
@@ -319,7 +322,7 @@ const swHTML=sel=>ALLC.map(([n,h])=>`<button type="button" aria-pressed="${n===s
 function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?"S/ "+money(s.price):"Precio a consultar"}</small></button>`).join("")}
 function sub(){const s=cur.sizes.find(z=>z.k===size);$("adds").textContent=(s&&s.price!=null?"S/ "+money(s.price)+" por unidad":"Precio a consultar")+" · hecho a pedido"}
 function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";size=cur.sizes.length===1?cur.sizes[0].k:"";
- const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=(com?"Comedero ":"Lámpara ")+cur.name;
+ const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className=/\/EST-/i.test(cur.photo||cur.img)?"full":"";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=(com?"Comedero ":"Lámpara ")+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":"";drawSizes();sub();
  $("c1l").textContent=com?"Color principal":"Color de la pantalla";$("c2box").hidden=!com;$("namebox").hidden=!com;
  $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";$("sw2l").textContent="Un solo tono";
