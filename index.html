@@ -247,7 +247,7 @@ const CATS=[
   ["remolino","Remolino","Volúmenes que se tuercen como seda."],
   ["llama","Llama","Columna alta en espiral que brilla de arriba abajo."],
   ["vela","Vela","Pantalla en espiral sobre cuatro patas de color."],
-  ["brisa","Brisa","Esfera en espiral, en dos tamaños para combinar."],
+  /* oculto por ahora: ["brisa","Brisa","Esfera en espiral, en dos tamaños para combinar."], */
   ["pagoda","Pagoda","Farol de inspiración japonesa con celosía."],
   ["panal","Panal","Capas apiladas con textura de cesta."],
   ["coral","Coral","Anillos texturizados que filtran la luz en puntos."]]}];
@@ -309,7 +309,7 @@ function card(d){const p=minP(d),many=d.sizes.length>1;
  <button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":"Elegir color"}</button></div></article>`}
 function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
- :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. Brisa viene en dos tamaños para combinar.</p></div>`}
+ :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. La Espiral viene en dos tamaños para combinar.</p></div>`}
 function render(){const c=CATS.find(x=>x.id===cat),o=CATS.find(x=>x.id!==cat),l=DATA.filter(d=>d.cat===c.id);
  $("col").innerHTML=`<section class="band colhead ${c.id[0]}" id="${c.id}"><div class="wrap"><h2>${esc(c.title)} <span class="s">${esc(c.acc)}</span></h2><p class="in">${esc(c.intro)}</p>
   <div class="perks">${c.perks.map(([t,x])=>`<div><b>${t}</b><span>${x}</span></div>`).join("")}</div></div></section>
