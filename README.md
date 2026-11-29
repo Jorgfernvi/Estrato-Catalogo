@@ -17,6 +17,7 @@ Del Excel:
 En la web (`index.html` y `fotos/`):
 - La lista de modelos (Cumbre, Pila, Base, Marea, Horizonte, Gamuza, Clasico, Duna, Oleaje, Remolino, Llama, Vela, Brisa, Calma, Pagoda, Panal, Coral, Nube), su foto, las tallas de cada comedero y la guía de tallas.
 - Los 14 colores.
+- **Foto propia por código**: si existe `fotos/EST-xxx.webp` (el código en mayúsculas), la web usa esa foto en lugar de la del modelo del catálogo.
 - **Modelos nuevos**: si el nombre trae un modelo que no está en la lista (ej. `EST-001 Lampara Bruma 16 x 18 cm`), la web lo crea sola en esa colección, con la foto `fotos/EST-001.webp` (el código, en mayúsculas). Sin foto, se muestra el logo.
 
 Lo que no esté en el Excel aparece como "Precio a consultar" y se puede pedir igual.
