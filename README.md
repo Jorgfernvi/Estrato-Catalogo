@@ -6,12 +6,20 @@ Basada en el repo Figurama-catalogo, con la marca Estrato.
 - `fotos/`: recortes de los catálogos PDF, uno por modelo (`cumbre.webp`, `duna.webp`, ...) y la portada.
 - `icono.png`: ícono de pestaña.
 
-## Precios desde el Excel
-La web lee el mismo script de Google que Figurama y solo toma las filas cuyo código empieza con `EST-`. Las `FIG-` quedan para Figurama.
-- El nombre dice el modelo y, en los comederos con tallas, la talla al final: `Comedero Cumbre S` (o solo `Cumbre S`), `Comedero Cumbre M`, `Lampara Duna`.
-- Modelos válidos: Cumbre, Pila, Base, Marea, Horizonte, Gamuza, Clasico, Duna, Oleaje, Remolino, Llama, Vela, Brisa, Calma, Pagoda, Panal, Coral, Nube.
-- La fila necesita estar en las hojas Catalogo y Cotizador (con precio), igual que los productos de Figurama.
-- Lo que no esté en el Excel aparece como "Precio a consultar" y se puede pedir igual.
+## Qué sale del Excel y qué está en la web
+La web lee el mismo script de Google que Figurama y solo toma las filas cuyo código empieza con `EST-`.
+
+Del Excel:
+- **Precio**: hoja Cotizador, columna W (código en la columna D), como en Figurama.
+- **Nombre** (hoja Catalogo, columna B): `Lampara Duna 22 x 18 cm` o `Comedero Pila S`. La segunda palabra es el modelo. En comederos con tallas, la última es la talla (S, M o L). En lámparas y modelos de talla única, lo que va después del modelo se muestra como la medida.
+- **Descripción** (hoja Catalogo, columna R, "Notas"): si tiene texto, reemplaza la descripción de la web. Si está vacía, se usa la del catálogo PDF.
+
+En la web (`index.html` y `fotos/`):
+- La lista de modelos (Cumbre, Pila, Base, Marea, Horizonte, Gamuza, Clasico, Duna, Oleaje, Remolino, Llama, Vela, Brisa, Calma, Pagoda, Panal, Coral, Nube), su foto, las tallas de cada comedero y la guía de tallas.
+- Los 14 colores.
+- Un modelo nuevo se agrega en `index.html` con su foto en `fotos/`.
+
+Lo que no esté en el Excel aparece como "Precio a consultar" y se puede pedir igual.
 
 ## Publicar
 1. Crear un repo nuevo en GitHub (ej. `estrato-tienda`) y subir esta carpeta.

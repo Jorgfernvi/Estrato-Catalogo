@@ -256,16 +256,20 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const money=n=>n.toFixed(2).replace(/\.00$/,"");
 const $=id=>document.getElementById(id);
 /* catálogo plano */
-const DATA=[];CATS.forEach(c=>c.items.forEach((it,i)=>DATA.push({id:it[0],name:it[1],desc:it[2],cat:c.id,catName:c.name,ord:i,sizes:(it[3]||[["Única",""]]).map(s=>({k:s[0],d:s[1],price:null,sku:"",days:0}))})));
+const DATA=[];CATS.forEach(c=>c.items.forEach((it,i)=>DATA.push({id:it[0],name:it[1],desc:it[2],desc0:it[2],cat:c.id,catName:c.name,ord:i,sizes:(it[3]||[["Única",""]]).map(s=>({k:s[0],d:s[1],price:null,sku:"",days:0}))})));
 const byId=id=>DATA.find(d=>d.id===id);
 function applyPrices(items){
- for(const d of DATA)for(const s of d.sizes){s.price=PRECIOS_BASE[d.id+"-"+s.k]??null;s.sku="";s.days=0}
+ for(const d of DATA){d.desc=d.desc0;for(const s of d.sizes){s.price=PRECIOS_BASE[d.id+"-"+s.k]??null;s.sku="";s.days=0;if(s.d0==null)s.d0=s.d;s.d=s.d0}}
  const loose=[];
  for(const it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim()))continue;
   const n=norm(it.name).split(/\s+/);if(n[0]==="comedero"||n[0]==="lampara")n.shift();
   const d=byId(n[0]);if(!d||typeof it.price!=="number")continue;
   const t=(n[1]||"").toUpperCase(),s=d.sizes.find(z=>z.k===t)||(d.sizes.length===1&&!["S","M","L"].includes(t)?d.sizes[0]:null);
-  if(s){s.price=it.price;s.sku=it.sku;s.days=it.days||0}else loose.push([d,it])}
+  if(!s){loose.push([d,it]);continue}
+  s.price=it.price;s.sku=it.sku;s.days=it.days||0;
+  /* columna R (Notas) del Catalogo = descripción; lo que va después del modelo en el nombre = medida */
+  if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);
+  if(d.sizes.length===1){const w=String(it.name).trim().split(/\s+/);if(/^(comedero|lampara)$/.test(norm(w[0])))w.shift();const m=w.slice(1).join(" ").slice(0,40);if(m)s.d=m}}
  /* fila sin talla en un modelo con tallas: no se adivina; se avisa en la consola */
  for(const [d,it] of loose)console.warn("Estrato: la fila '"+it.name+"' no dice la talla (S, M o L); renómbrala en el Excel.")}
 const minP=d=>{const p=d.sizes.map(s=>s.price).filter(v=>v!=null);return p.length?Math.min(...p):null};
@@ -273,7 +277,7 @@ const GUIDE={S:["10 cm","14 cm · 400 ml","hasta 8 kg","Gatos, Shih Tzu, Pomeran
 let cat="comederos";
 function card(d){const p=minP(d),many=d.sizes.length>1;
  return `<article class="card"><div class="art"><img src="fotos/${d.id}.webp" alt="${d.catName==="Lámparas"?"Lámpara":"Comedero"} ${esc(d.name)}" loading="lazy"></div>
- <div class="body"><h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><span class="sizes">${many?"Tallas "+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?"Talla única · "+esc(d.sizes[0].d):"Tamaño único")}</span>
+ <div class="body"><h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><span class="sizes">${many?"Tallas "+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${p!=null?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`:`<span class="price q">Precio a consultar</span>`}<span class="eta">Hecho a pedido</span></div>
  <button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":"Elegir color"}</button></div></article>`}
 function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
