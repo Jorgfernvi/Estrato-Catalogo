@@ -127,6 +127,7 @@ footer a{color:var(--crema)}
 .door.dc{background:var(--naranja)}.door.dl{background:radial-gradient(70% 90% at 75% 45%,#7a5536,#2c2018 70%)}
 .door small{font-size:13px;opacity:.85}.door h2{font-size:clamp(30px,3.4vw,42px);margin:4px 0 8px}.door p{margin:0 0 18px;opacity:.92}
 .door .go{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:#fff;color:var(--cacao);font-weight:600}
+.door img.ph{border-radius:14px;filter:none;box-shadow:0 14px 28px rgba(0,0,0,.35)}
 .door img{width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
 .colhead{padding-bottom:0}.colhead.c{background:linear-gradient(var(--crema2),var(--crema))}.colhead.l{background:linear-gradient(#e9dfcf,var(--crema))}
 .colhead h2{font-size:clamp(32px,4vw,48px)}.colhead h2 .s{color:var(--naranja)}
@@ -161,7 +162,7 @@ footer a{color:var(--crema)}
   <p class="lead">Dos colecciones impresas capa por capa en Lima, en el color que elijas.</p>
   <div class="doors">
     <a class="door dc" href="#comederos" data-c="comederos"><div><small>Colección Mascotas</small><h2>Comederos</h2><p>Comer a la altura, con su nombre en relieve. Tallas S, M y L.</p><span class="go" id="n-comederos">Ver los 7 modelos</span></div><img src="fotos/pila.webp" alt="Comedero Pila naranja con el nombre Zoe"></a>
-    <a class="door dl" href="#lamparas" data-c="lamparas"><div><small>Colección Luz</small><h2>Lámparas</h2><p>Luz cálida y textura que se dibuja en tu pared. Incluyen foco LED.</p><span class="go" id="n-lamparas">Ver los 11 modelos</span></div><img src="fotos/duna.webp" alt="Lámpara Duna encendida"></a>
+    <a class="door dl" href="#lamparas" data-c="lamparas"><div><small>Colección Luz</small><h2>Lámparas</h2><p>Luz cálida y textura que se dibuja en tu pared. Incluyen foco LED.</p><span class="go" id="n-lamparas">Ver los 11 modelos</span></div><img class="ph" src="fotos/EST-001.webp" alt="Lámpara Circular encendida"></a>
   </div>
 </div></section>
 <main id="col"></main>
@@ -219,13 +220,13 @@ const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3
   "EST-" (las FIG- son de Figurama), y reconoce el modelo y la talla por el nombre:
      EST-001  Comedero Cumbre S   (o solo "Cumbre S")
      EST-002  Comedero Cumbre M
-     EST-010  Lampara Duna
+     EST-010  Lampara Panal
   En los modelos con tallas, la fila tiene que terminar en S, M o L. Una fila como
   "Comedero Cumbre 124 mm" no se usa hasta que la renombres (ej. "Comedero Cumbre S").
   Si un modelo no está en el Excel, aquí puedes poner un precio fijo (PRECIOS_BASE),
   y si tampoco está, la web muestra "Precio a consultar".
 */
-const PRECIOS_BASE={ /* "cumbre-S":79 , "duna-Única":129 */ };
+const PRECIOS_BASE={ /* "cumbre-S":79 , "panal-Única":129 */ };
 /* =================================================================== */
 const S3=[["S","10 cm · plato 14 cm"],["M","15 cm · plato 16 cm"],["L","20 cm · plato 18 cm"]],S2=S3.slice(0,2);
 const CATS=[
@@ -242,7 +243,6 @@ const CATS=[
  {id:"lamparas",name:"Lámparas",title:"Luz cálida,",acc:"textura honesta.",
   perks:[["Foco LED cálido","Incluido, de luz suave."],["Cable con interruptor","Listo para enchufar."],["Una sola línea","Cada pantalla se imprime continua."],["Dibuja tu pared","La textura proyecta líneas de luz."]],intro:"Cada pantalla se imprime en una sola línea continua. Apagada es una escultura; encendida, la textura dibuja la luz sobre tu pared. Incluye foco LED cálido y cable con interruptor.",
   items:[
-  ["duna","Duna","Cuerpo redondeado con estrías que giran en espiral."],
   ["oleaje","Oleaje","Pantalla ondulada sobre trípode, ideal en tonos translúcidos."],
   ["remolino","Remolino","Volúmenes que se tuercen como seda."],
   ["llama","Llama","Columna alta en espiral que brilla de arriba abajo."],
@@ -309,7 +309,7 @@ function card(d){const p=minP(d),many=d.sizes.length>1;
  <button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":"Elegir color"}</button></div></article>`}
 function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
- :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Duna y Circular son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. Brisa viene en dos tamaños para combinar.</p></div>`}
+ :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. Brisa viene en dos tamaños para combinar.</p></div>`}
 function render(){const c=CATS.find(x=>x.id===cat),o=CATS.find(x=>x.id!==cat),l=DATA.filter(d=>d.cat===c.id);
  $("col").innerHTML=`<section class="band colhead ${c.id[0]}" id="${c.id}"><div class="wrap"><h2>${esc(c.title)} <span class="s">${esc(c.acc)}</span></h2><p class="in">${esc(c.intro)}</p>
   <div class="perks">${c.perks.map(([t,x])=>`<div><b>${t}</b><span>${x}</span></div>`).join("")}</div></div></section>
