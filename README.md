@@ -23,6 +23,9 @@ En la web (`index.html` y `fotos/`):
 
 Lo que no esté en el Excel aparece como "Precio a consultar" y se puede pedir igual.
 
+## Próximamente
+En `index.html`, `PROXIMAMENTE=["comederos"]` muestra los comederos como "Próximamente" (sin precios ni pedidos) y la web abre en Lámparas. Para activarlos, cambia a `PROXIMAMENTE=[]`.
+
 ## Publicar
 1. Crear un repo nuevo en GitHub (ej. `estrato-tienda`) y subir esta carpeta.
 2. Settings → Pages → main, / (root).
