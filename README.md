@@ -15,7 +15,7 @@ Del Excel:
 - **Descripción** (hoja Catalogo, columna R, "Notas"): si tiene texto, reemplaza la descripción de la web. Si está vacía, se usa la del catálogo PDF.
 
 En la web (`index.html` y `fotos/`):
-- La lista de modelos (Cumbre, Pila, Base, Marea, Horizonte, Gamuza, Clasico, Duna, Oleaje, Remolino, Llama, Vela, Brisa, Calma, Pagoda, Panal, Coral), su foto, las tallas de cada comedero y la guía de tallas.
+- La lista de modelos (Cumbre, Pila, Base, Marea, Horizonte, Gamuza, Clasico, Duna, Oleaje, Remolino, Llama, Vela, Brisa, Pagoda, Panal, Coral), su foto, las tallas de cada comedero y la guía de tallas.
 - Los 14 colores.
 - **Tamaños en modelos nuevos**: si el nombre termina en Pequeña, Chica, Mediana o Grande (ej. `Lampara Espiral Grande` y `Lampara Espiral Mediana`), las filas se juntan en un solo producto con esos tamaños.
 - **Foto propia por código**: si existe `fotos/EST-xxx.webp` (el código en mayúsculas), la web la muestra completa, sin recortar, en lugar de la del modelo del catálogo.
