@@ -25,6 +25,7 @@ var ML = {
   MODO: "prueba",              // "prueba" | "validar" | "publicar"
   TIPO: "gold_special",        // gold_special = Clásica · gold_pro = Premium (cuotas sin interés, comisión mayor)
   CUBRIR_COMISION: true,       // true: sube el precio para que te quede lo mismo que en la web después de la comisión
+  COMISION_PCT: 20,            // lo que te cobra ML por venta, en %. Precio ML = precio web / (1 - 20 %). Pon 0 para que el script le pregunte la comisión a ML
   REDONDEO: 0.9,               // los precios terminan en ,90 (pon 0 para redondear a soles enteros)
   STOCK: 5,                    // unidades disponibles por color (son a pedido)
   DIAS_FABRICACION: 7,         // "Disponible en N días" en la publicación
@@ -130,7 +131,7 @@ function ml_estado() {
   var p = PropertiesService.getScriptProperties();
   SpreadsheetApp.getUi().alert("Modo: " + ML.MODO + "\nCuenta: " + (p.getProperty("ML_NICK") || "sin conectar") +
     "\nTipo de publicación: " + (ML.TIPO === "gold_pro" ? "Premium" : "Clásica") +
-    "\nCubrir comisión: " + (ML.CUBRIR_COMISION ? "sí" : "no"));
+    "\nCubrir comisión: " + (ML.CUBRIR_COMISION ? "sí, " + (ML.COMISION_PCT > 0 ? ML.COMISION_PCT + " %" : "la que diga ML") : "no"));
 }
 
 /* ================================ SINCRONIZAR =============================== */
@@ -335,6 +336,7 @@ function ml_fotos_(pr) {
 function ml_precio_(web, cat) {
   web = Number(web);
   if (!ML.CUBRIR_COMISION) return ml_redondear_(web);
+  if (ML.COMISION_PCT > 0) return ml_redondear_(web / (1 - ML.COMISION_PCT / 100));
   var p = web / 0.86;   // estimado inicial (~14 %)
   for (var i = 0; i < 4; i++) {
     var fee = ml_comision_(p, cat);

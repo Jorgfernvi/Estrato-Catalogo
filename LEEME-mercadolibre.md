@@ -41,7 +41,7 @@ El script empieza en **modo `"prueba"`**: no publica nada.
 3. Cuando todo diga *Validada*, cambia a `MODO: "publicar"`. Desde ahí es automático.
 
 ## Decisiones ya tomadas (cámbialas arriba en `ML = {…}`)
-- **Precio**: `CUBRIR_COMISION: true` sube el precio para que, después de la comisión de ML, te quede lo mismo que en la web. El script le pregunta a ML la comisión exacta de la categoría. Precios terminan en ,90.
+- **Precio**: `CUBRIR_COMISION: true` con `COMISION_PCT: 20` pone en ML el precio web ÷ 0,8, para que después del 20 % de comisión te quede lo mismo que en la web (ej. S/ 141 → S/ 176,90). Precios terminan en ,90. Si la comisión cambia, cambia ese número.
 - **Tipo**: Clásica (`gold_special`). Premium (`gold_pro`) da cuotas sin interés pero cobra más.
 - **Colores**: el color de pantalla es una opción de la publicación (14). La base va en Negro (`COLOR_BASE`); si el cliente quiere otra, lo dice por mensaje después de comprar. Las 14×14 combinaciones serían 196 opciones, demasiadas para ML.
 - **Stock**: 5 por color, con "Disponible en 7 días" (son a pedido).
