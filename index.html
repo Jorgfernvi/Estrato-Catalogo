@@ -195,7 +195,7 @@ footer a{color:var(--crema)}
  <h2 id="addt" style="margin-top:12px"></h2><p class="sub" id="adds"></p>
  <div id="sizebox"><span class="lb" id="sizel">Talla</span><div class="opts" id="sizes"></div><div class="hint" id="sizehint"></div></div>
  <span class="lb" id="c1l">Color</span><div class="sw" id="sw1"></div><div class="swl" id="sw1l">Elige un color</div>
- <div id="c2box"><span class="lb">Segundo color (opcional)</span><div class="sw" id="sw2"></div><div class="swl" id="sw2l">Un solo tono</div></div>
+ <div id="c2box"><span class="lb" id="c2l">Segundo color (opcional)</span><div class="sw" id="sw2"></div><div class="swl" id="sw2l">Un solo tono</div></div>
  <div id="namebox"><label for="txt">Nombre de tu mascota *</label><input id="txt" maxlength="10" placeholder="Ej. Kuri" autocapitalize="characters"><div class="hint">Hasta 10 letras, en relieve en la misma pieza.</div></div>
  <span class="lb">Cantidad</span><div class="qty"><button type="button" id="qm" aria-label="Menos">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="Más">+</button></div>
  <div class="err" id="adderr"></div>
@@ -258,7 +258,7 @@ const CATS=[
   ["gamuza","Gamuza","Textura aterciopelada y placa con el nombre. Bajo, para gatos.",[["Única","plato 14 cm"]]],
   ["clasico","Clásico","Superficie texturizada y placa en relieve a dos colores.",[["Única","plato 18 cm"]]]]},
  {id:"lamparas",name:"Lámparas",title:"Luz cálida,",acc:"textura honesta.",
-  perks:[["Foco LED cálido","Incluido, de luz suave."],["Cable con interruptor","Listo para enchufar."],["Una sola línea","Cada pantalla se imprime continua."],["Dibuja tu pared","La textura proyecta líneas de luz."]],intro:"Cada pantalla se imprime en una sola línea continua. Apagada es una escultura; encendida, la textura dibuja la luz sobre tu pared. Incluye foco LED cálido y cable con interruptor.",
+  perks:[["Foco LED cálido","Incluido, de luz suave."],["Cable con interruptor","Listo para enchufar."],["Tus colores","Eliges el color de la pantalla y el de la base, entre 14 tonos."],["Dibuja tu pared","La textura proyecta líneas de luz."]],intro:"Cada pantalla se imprime en una sola línea continua. Apagada es una escultura; encendida, la textura dibuja la luz sobre tu pared. Incluye foco LED cálido y cable con interruptor.",
   items:[
   ["oleaje","Oleaje","Pantalla ondulada sobre trípode, ideal en tonos translúcidos."],
   ["remolino","Remolino","Volúmenes que se tuercen como seda."],
@@ -357,25 +357,26 @@ function sub(){const s=cur.sizes.find(z=>z.k===size),pr=cur.cat==="lamparas"&&pr
 function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=(com?"Comedero ":"Lámpara ")+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":"";drawSizes();sub();
- $("c1l").textContent=com?"Color principal":"Color de la pantalla";$("c2box").hidden=!com;$("namebox").hidden=!com;
- $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";$("sw2l").textContent="Un solo tono";
+ $("c1l").textContent=com?"Color principal":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":"Color de la base";$("namebox").hidden=!com;
+ $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";$("sw2l").textContent=com?"Un solo tono":"Elige un color";
  $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";$("addov").hidden=false;$("addx").focus()}
 $("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.dataset.k;drawSizes();sub();$("adderr").textContent=""});
 $("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent=""});
-$("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||"Un solo tono"});
+$("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent=""});
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
 $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.trim():"";
- const m=!size?(com?"Elige una talla.":"Elige un tamaño."):!c1?"Elige un color.":com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
- const same=cart.find(l=>l.id===cur.id&&l.size===size&&l.c1===c1&&l.c2===(com?c2:"")&&l.txt===txt);
- if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2:com?c2:"",txt,q:qty});save();drawCart();$("addov").hidden=true};
+ const m=!size?(com?"Elige una talla.":"Elige un tamaño."):!c1?(com?"Elige un color.":"Elige el color de la pantalla."):!com&&!c2?"Elige el color de la base.":com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
+ const same=cart.find(l=>l.id===cur.id&&l.size===size&&l.c1===c1&&l.c2===c2&&l.txt===txt);
+ if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2,txt,q:qty});save();drawCart();$("addov").hidden=true};
 $("col").addEventListener("click",e=>{const b=e.target.closest(".add");if(b)openAdd(b.dataset.id)});
 /* ---------- pedido ---------- */
+const colTxt=l=>byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
 const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:(d.cat==="comederos"?"Comedero ":"Lámpara ")+d.name+(d.sizes.length>1?(d.cat==="comederos"?" talla ":" ")+l.size:""),sub:s&&s.price!=null?s.price*l.q:null}};
 function drawCart(){const n=cart.reduce((a,l)=>a+l.q,0);$("cartn").textContent=n;$("cartbtn").hidden=!n;
  let tot=0,pend=0;$("lines").innerHTML=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;
-  return `<div class="li"><span><b>${l.q} × ${esc(x.label)}</b> · ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}</span><button class="rm" type="button" data-i="${i}">Quitar</button><small>${esc(["Color: "+l.c1+(l.c2?" + "+l.c2:""),l.txt&&"Nombre: "+l.txt].filter(Boolean).join(" · "))}</small></div>`}).join("")||'<p class="sub">Tu pedido está vacío.</p>';
+  return `<div class="li"><span><b>${l.q} × ${esc(x.label)}</b> · ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}</span><button class="rm" type="button" data-i="${i}">Quitar</button><small>${esc([colTxt(l),l.txt&&"Nombre: "+l.txt].filter(Boolean).join(" · "))}</small></div>`}).join("")||'<p class="sub">Tu pedido está vacío.</p>';
  const P=promoCart();if(P.n)$("lines").insertAdjacentHTML("beforeend",`<div class="li dsc"><span>Lanzamiento −${PROMO.pct}% en ${P.n} ${P.n===1?"lámpara":"lámparas"} · −S/ ${money(P.monto)}</span></div>`);
  $("ctot").textContent="S/ "+money(tot-P.monto);$("totnote").textContent=[pend?"Más "+pend+(pend===1?" pieza":" piezas")+" con precio por confirmar.":"",P.n?"El descuento se confirma al pagar, mientras queden cupos.":""].filter(Boolean).join(" ");msg()}
 const F=["cname","cphone","cdel","caddr","cdist","cref","cdate","cnote"];
@@ -386,7 +387,7 @@ newCode();
 function check(){if(!cart.length)return"Tu pedido está vacío.";if(!v("cname"))return"Escribe tu nombre.";if(v("cphone").replace(/\D/g,"").length<9)return"Escribe un celular válido (9 dígitos).";
  if(v("cdel")==="Delivery"&&(!v("caddr")||!v("cdist")))return"Escribe tu dirección y distrito para el envío.";return""}
 function text(){const dl=v("cdel")==="Delivery";let tot=0,pend=0;
- const L=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;return `${i+1}. ${x.label} x${l.q} | Color: ${l.c1}${l.c2?" + "+l.c2:""}${l.txt?' | Nombre: "'+l.txt+'"':""} | ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}`});
+ const L=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;return `${i+1}. ${x.label} x${l.q} | ${colTxt(l)}${l.txt?' | Nombre: "'+l.txt+'"':""} | ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}`});
  return ["*PEDIDO ESTRATO*","Pedido: "+code,"","*Cliente*","Nombre: "+v("cname"),"Celular: "+v("cphone"),"Entrega: "+(dl?"Envío a domicilio":"Recojo en taller"),
   ...(dl?["Dirección: "+v("caddr"),"Distrito: "+v("cdist"),...(v("cref")?["Referencia: "+v("cref")]:[])]:[]),...(v("cdate")?["Lo necesita para: "+v("cdate")]:[]),
   "","*Productos*",...L,...(promoCart().n?["Descuento lanzamiento "+PROMO.pct+"% ("+promoCart().n+(promoCart().n===1?" lámpara":" lámparas")+"): -S/ "+money(promoCart().monto)]:[]),"","Total referencial: S/ "+money(tot-promoCart().monto)+(pend?" + "+pend+" por cotizar":"")+(dl?" + envío":""),...(v("cnote")?["","Comentarios: "+v("cnote")]:[])].join("\n")}
@@ -404,7 +405,7 @@ $("cartx").onclick=()=>{$("cartov").hidden=true};
 for(const o of [$("addov"),$("cartov")])o.addEventListener("click",e=>{if(e.target===o)o.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("addov").hidden=true;$("cartov").hidden=true}});
 /* anota el pedido en la pestaña "Pedidos Web" del mismo Excel (código EST-...) */
-function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"EST-"+l.id,name:x.label,q:l.q,col:l.c1+(l.c2?" + "+l.c2:""),txt:l.txt}});
+function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"EST-"+l.id,name:x.label,q:l.q,col:colTxt(l),txt:l.txt}});
  const P=promoCart(),total=cart.reduce((a,l)=>a+(line(l).sub||0),0)-P.monto;
  fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:v("cdate"),note:"[Estrato]"+(P.n?"[Promo "+PROMO.pct+"% x"+P.n+"]":"")+" "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
 function drawPromo(){const b=$("promo"),q=quedan();b.hidden=!q;if(q)b.innerHTML=`<b>Lanzamiento Estrato:</b> ${PROMO.pct}% de descuento en las primeras ${PROMO.cupos} lámparas<span class="q">${q===1?"queda 1":"quedan "+q}</span>`}
