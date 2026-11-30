@@ -28,7 +28,7 @@ var ML = {
   COMISION_PCT: 20,            // lo que te cobra ML por venta, en %. Precio ML = precio web / (1 - 20 %). Pon 0 para que el script le pregunte la comisión a ML
   REDONDEO: 0.9,               // los precios terminan en ,90 (pon 0 para redondear a soles enteros)
   STOCK: 5,                    // unidades disponibles por color (son a pedido)
-  DIAS_FABRICACION: 7,         // "Disponible en N días" en la publicación
+  DIAS_FABRICACION: 2,         // "Disponible en N días" en la publicación
   COLOR_BASE: "Negro",         // color de base por defecto; el cliente puede pedir otro por mensaje
   INCLUIR_COMEDEROS: false,    // los comederos están en "Próximamente"
   PAUSAR_SI_SALE_DEL_EXCEL: true,
