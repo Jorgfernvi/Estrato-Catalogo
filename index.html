@@ -133,6 +133,7 @@ footer a{color:var(--crema)}
 .promo{background:var(--naranja);color:#fff;text-align:center;padding:10px max(5vw,16px);font-weight:500;font-size:15px}
 .promo b{font-weight:700}.promo .q{display:inline-block;background:#fff;color:var(--naranja2);border-radius:999px;padding:1px 10px;margin-left:8px;font-weight:700;font-size:13px}
 .price s{font-weight:500;font-size:14px;color:var(--mute);margin-right:6px}
+.new{display:inline-block;background:var(--naranja);color:#fff;font:700 11px/1.6 Outfit,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:0 8px;margin-right:8px;vertical-align:middle}.deal{font-size:13px;margin:6px 0 4px;line-height:1.35}.deal s{color:var(--mute)}
 .off{display:inline-block;background:var(--naranja);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .li.dsc span{color:var(--naranja2);font-weight:600}
 .door .go{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:#fff;color:var(--cacao);font-weight:600}
@@ -243,6 +244,11 @@ const PROXIMAMENTE=["comederos"];
    Para apagarla antes, pon activa:false. */
 const PROMO={activa:true,pct:15,cupos:5};
 const PRONTO=id=>PROXIMAMENTE.includes(id);
+/* LÁMPARA COLOR CAMBIABLE (EST-014, incluye 1 filtro) + FILTRO DE COLOR (EST-015).
+   extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
+   pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
+const FILTRO={extra:45,pack:3,packPrecio:219};
+const SKU_MAP={"EST-014":"cambia","EST-015":"filtro"};
 const PRECIOS_BASE={ /* "cumbre-S":79 , "panal-Única":129 */ };
 /* =================================================================== */
 const S3=[["S","10 cm · plato 14 cm"],["M","15 cm · plato 16 cm"],["L","20 cm · plato 18 cm"]],S2=S3.slice(0,2);
@@ -260,6 +266,8 @@ const CATS=[
  {id:"lamparas",name:"Lámparas",title:"Luz cálida,",acc:"textura honesta.",
   perks:[["Foco LED cálido","Incluido, de luz suave."],["Cable con interruptor","Listo para enchufar."],["Tus colores","Eliges el color de la pantalla y el de la base, entre 14 tonos."],["Dibuja tu pared","La textura proyecta líneas de luz."]],intro:"Cada pantalla se imprime en una sola línea continua. Apagada es una escultura; encendida, la textura dibuja la luz sobre tu pared. Incluye foco LED cálido y cable con interruptor.",
   items:[
+  ["cambia","Color Cambiable","Cilindro estriado sobre patas. Trae un filtro de color que cambias en segundos: levantas la funda y pones otro tono.",[["Con 1 filtro","lámpara + 1 filtro"],["Pack 3 colores","lámpara + 3 filtros"]],{nuevo:true}],
+  ["filtro","Filtro de color","Funda estriada extra para tu lámpara Color Cambiable. Cambias el filtro y cambias el ambiente.",[["Única",""]],{acc:true,pre:""}],
   ["oleaje","Oleaje","Pantalla ondulada sobre trípode, ideal en tonos translúcidos."],
   ["remolino","Remolino","Volúmenes que se tuercen como seda."],
   ["llama","Llama","Columna alta en espiral que brilla de arriba abajo."],
@@ -281,10 +289,12 @@ const quedan=()=>PROMO.activa?Math.max(0,PROMO.cupos-vendidas):0,promoOn=()=>que
 const dprice=p=>Math.round(p*(1-PROMO.pct/100)*2)/2;
 /* descuento del carrito: se aplica a las lámparas más baratas, hasta las que quedan */
 function promoCart(){if(!promoOn())return{n:0,monto:0};const u=[];
- for(const l of cart){const x=line(l);if(x.d.cat==="lamparas"&&x.s&&x.s.price!=null)for(let i=0;i<l.q;i++)u.push(x.s.price)}
+ for(const l of cart){const x=line(l);const pr=x.d.id==="cambia"?x.d.sizes[0].price:x.s&&x.s.price;if(x.d.cat==="lamparas"&&!x.d.acc&&pr!=null)for(let i=0;i<l.q;i++)u.push(pr)}
  u.sort((a,b)=>a-b);const t=u.slice(0,quedan());return{n:t.length,monto:t.reduce((a,p)=>a+p-dprice(p),0)}}
 /* catálogo plano */
-const DATA=[];CATS.forEach(c=>c.items.forEach((it,i)=>DATA.push({id:it[0],img:"fotos/"+it[0]+".webp",name:it[1],desc:it[2],desc0:it[2],cat:c.id,catName:c.name,ord:i,sizes:(it[3]||[["Única",""]]).map(s=>({k:s[0],d:s[1],price:null,sku:"",days:0}))})));
+const DATA=[];CATS.forEach(c=>c.items.forEach((it,i)=>DATA.push({id:it[0],img:"fotos/"+it[0]+".webp",name:it[1],desc:it[2],desc0:it[2],cat:c.id,catName:c.name,ord:i,...(it[4]||{}),sizes:(it[3]||[["Única",""]]).map(s=>({k:s[0],d:s[1],price:null,sku:"",days:0}))})));
+DATA.forEach(d=>{if(d.pre==null)d.pre=d.cat==="comederos"?"Comedero ":"Lámpara "});
+const isPack=(d,k)=>d&&d.id==="cambia"&&k===d.sizes[1].k,nInc=(d,k)=>isPack(d,k)?FILTRO.pack:1;
 const byId=id=>DATA.find(d=>d.id===id);
 /* producto EST- con un modelo que no está en la lista: se crea solo, con la foto fotos/EST-xxx.webp */
 /* "Lampara Circular (18cm x 16 cm)" -> tipo lamparas, palabras ["Circular"], medida "18cm x 16 cm" */
@@ -303,14 +313,17 @@ function addNew(it,P){const sku=String(it.sku).trim().toUpperCase(),c=CATS.find(
  const size={k,d:P.med,d0:P.med,price:it.price,sku:it.sku,days:it.days||0},note=String(it.note||"").trim().slice(0,160);
  const ex=k!=="Única"&&DATA.find(d=>d.dyn&&d.cat===P.kind&&norm(d.name)===norm(name));
  if(ex){ex.sizes.push(size);ex.sizes.sort((a,b)=>TAM.indexOf(norm(a.k))-TAM.indexOf(norm(b.k)));if(note)ex.desc=note;return}
- DATA.push({id:"x-"+sku.toLowerCase(),dyn:true,img:"fotos/"+sku+".webp",name,
+ DATA.push({id:"x-"+sku.toLowerCase(),dyn:true,pre:P.kind==="comederos"?"Comedero ":"Lámpara ",img:"fotos/"+sku+".webp",name,
   desc:note||(P.kind==="lamparas"?"Pantalla impresa en capas, con foco LED cálido.":"Comedero impreso en capas, con plato de acero y nombre grabado."),
   cat:P.kind,catName:c.name,ord:100+DATA.length,sizes:[size]})}
 function applyPrices(items){
  for(let i=DATA.length-1;i>=0;i--)if(DATA[i].dyn)DATA.splice(i,1);
- for(const d of DATA){d.desc=d.desc0;d.photo=null;for(const s of d.sizes){s.price=PRECIOS_BASE[d.id+"-"+s.k]??null;s.sku="";s.days=0;if(s.d0==null)s.d0=s.d;s.d=s.d0}}
+ for(const d of DATA){d.desc=d.desc0;d.photo=null;for(const s of d.sizes){s.price=PRECIOS_BASE[d.id+"-"+s.k]??null;s.was=null;s.sku="";s.days=0;if(s.d0==null)s.d0=s.d;s.d=s.d0}}
  const loose=[];
  for(const it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim())||typeof it.price!=="number")continue;
+  const SK=String(it.sku).trim().toUpperCase();
+  if(SKU_MAP[SK]){const d=byId(SKU_MAP[SK]);d.sizes[0].price=it.price;d.sizes[0].sku=SK;d.photo="fotos/"+SK+".webp";
+   if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);continue}
   const P=parseName(it.name),d=byId(norm(P.w[0]||""));
   if(!d){if(P.kind)addNew(it,P);continue}
   const t=(P.w[1]||"").toUpperCase(),s=d.sizes.find(z=>z.k===t)||(d.sizes.length===1&&!["S","M","L"].includes(t)?d.sizes[0]:null);
@@ -321,16 +334,22 @@ function applyPrices(items){
   /* columna R (Notas) del Catalogo = descripción; la medida sale del nombre */
   if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);
   if(d.sizes.length===1){const m=(P.w.slice(1).join(" ")+" "+P.med).trim().slice(0,40);if(m)s.d=m}}
+ /* Pack: precio fijo de FILTRO.packPrecio, tachada la suma lámpara + filtros sueltos */
+ {const c=byId("cambia"),f=byId("filtro").sizes[0].price,l=c.sizes[0].price,k=c.sizes[1];
+  if(l!=null){k.price=FILTRO.packPrecio;k.sku=c.sizes[0].sku;k.was=f!=null?l+(FILTRO.pack-1)*f:null}}
  /* fila sin talla en un modelo con tallas: no se adivina; se avisa en la consola */
  for(const [d,it] of loose)console.warn("Estrato: la fila '"+it.name+"' no dice la talla (S, M o L); renómbrala en el Excel.")}
 const minP=d=>{const p=d.sizes.map(s=>s.price).filter(v=>v!=null);return p.length?Math.min(...p):null};
 const GUIDE={S:["10 cm","14 cm · 400 ml","hasta 8 kg","Gatos, Shih Tzu, Pomerania"],M:["15 cm","16 cm · 700 ml","8 a 20 kg","Cocker, Beagle, Schnauzer"],L:["20 cm","18 cm · 1 L","20 a 35 kg","Labrador, Golden, Husky"]};
 let cat=CATS.map(c=>c.id).find(id=>!PRONTO(id))||"comederos";
+const promoD=d=>d.cat==="lamparas"&&!d.acc&&promoOn();
+function deal(d){if(d.id!=="cambia")return"";const k=d.sizes[1],f=byId("filtro").sizes[0].price;if(k.price==null)return"";
+ return `<p class="deal"><b>Pack 3 colores: S/ ${money(k.price)}</b>${k.was?` <s>S/ ${money(k.was)}</s>`:""}<br>o agrega filtros extra a S/ ${money(FILTRO.extra)}${f!=null&&f>FILTRO.extra?` (sueltos S/ ${money(f)})`:""}</p>`}
 function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO(d.cat);
- return `<article class="card"><div class="art"><img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${d.catName==="Lámparas"?"Lámpara":"Comedero"} ${esc(d.name)}" loading="lazy"></div>
- <div class="body"><h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><span class="sizes">${many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
- <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(d.cat==="lamparas"&&promoOn()?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`<span class="price q">Precio a consultar</span>`}${soon||(d.cat==="lamparas"&&promoOn()&&p!=null)?"":`<span class="eta">Hecho a pedido</span>`}</div>
- ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":"Elegir color"}</button>`}</div></article>`}
+ return `<article class="card"><div class="art"><img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy"></div>
+ <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
+ <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`<span class="price q">Precio a consultar</span>`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">Hecho a pedido</span>`}</div>
+ ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
 function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
  :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. La Espiral viene en dos tamaños para combinar.</p></div>`}
@@ -349,31 +368,40 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem("estrato-cart")||"[]")}catc
 const okLine=l=>byId(l.id)&&!PRONTO(byId(l.id).cat)&&byId(l.id).sizes.some(s=>s.k===l.size);
 let pend=cart.filter(l=>!okLine(l));cart=cart.filter(okLine); /* los productos nuevos del Excel se recuperan al cargar los precios */
 const save=()=>{try{localStorage.setItem("estrato-cart",JSON.stringify(cart))}catch(e){}};
-let cur=null,qty=1,c1="",c2="",size="";
-const swHTML=sel=>ALLC.map(([n,h])=>`<button type="button" aria-pressed="${n===sel}" aria-label="${n}" title="${n}" data-n="${n}" style="background:${h}"></button>`).join("");
-function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?"S/ "+money(s.price):"Precio a consultar"}</small></button>`).join("")}
-function sub(){const s=cur.sizes.find(z=>z.k===size),pr=cur.cat==="lamparas"&&promoOn();
+let cur=null,qty=1,c1="",c2="",size="",fil=[];
+const swHTML=sel=>ALLC.map(([n,h])=>`<button type="button" aria-pressed="${Array.isArray(sel)?sel.includes(n):n===sel}" aria-label="${n}" title="${n}" data-n="${n}" style="background:${h}"></button>`).join("");
+function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?(s.was?"<s>S/ "+money(s.was)+"</s> ":"")+"S/ "+money(s.price):"Precio a consultar"}</small></button>`).join("")}
+const filExtra=()=>Math.max(0,fil.length-nInc(cur,size));
+function drawFil(){const n=nInc(cur,size),x=filExtra();$("sw1").innerHTML=swHTML(fil);
+ $("sw1l").textContent=(fil.length?fil.join(", ")+". ":"")+(size?(fil.length<n?(n===1?"Elige el color del filtro incluido.":"Elige "+n+" colores ("+fil.length+" de "+n+")."):"")+(x?x+(x===1?" filtro extra":" filtros extra")+" a S/ "+money(FILTRO.extra)+". ":"")+"Toca más colores para sumar filtros extra a S/ "+money(FILTRO.extra)+" c/u.":"Primero elige una opción.")}
+function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
+ if(cur.id==="cambia"&&s&&s.price!=null){const x=filExtra(),b=s.price+x*FILTRO.extra,L=cur.sizes[0].price,ds=pr?L-dprice(L):0;
+  $("adds").textContent="S/ "+money(b-ds)+(ds?" con "+PROMO.pct+"% de lanzamiento en la lámpara (antes S/ "+money(b)+")":"")+(s.was?" · por separado S/ "+money(s.was+x*FILTRO.extra):"")+(x?" · incluye "+x+(x===1?" filtro extra":" filtros extra"):"")+" · hecho a pedido";return}
  $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):"Precio a consultar")+" · hecho a pedido"}
-function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";size=cur.sizes.length===1?cur.sizes[0].k:"";
- const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=(com?"Comedero ":"Lámpara ")+cur.name;
- $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":"";drawSizes();sub();
- $("c1l").textContent=com?"Color principal":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":"Color de la base";$("namebox").hidden=!com;
- $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";$("sw2l").textContent=com?"Un solo tono":"Elige un color";
+function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
+ const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
+ $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
+ $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":"Color de la base";$("c2box").hidden=!!cur.acc;$("namebox").hidden=!com;
+ $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";if(cur.id==="cambia")drawFil();$("sw2l").textContent=com?"Un solo tono":"Elige un color";
  $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";$("addov").hidden=false;$("addx").focus()}
-$("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.dataset.k;drawSizes();sub();$("adderr").textContent=""});
-$("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent=""});
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.dataset.k;drawSizes();if(cur.id==="cambia")drawFil();sub();$("adderr").textContent=""});
+$("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(cur.id==="cambia"){const n=b.dataset.n;fil=fil.includes(n)?fil.filter(x=>x!==n):fil.concat(n);drawFil();sub();$("adderr").textContent="";return}
+ c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent=""});
 $("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent=""});
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
 $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.trim():"";
- const m=!size?(com?"Elige una talla.":"Elige un tamaño."):!c1?(com?"Elige un color.":"Elige el color de la pantalla."):!com&&!c2?"Elige el color de la base.":com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
+ if(cur.id==="cambia")c1=fil.join(", ");
+ const m=!size?(com?"Elige una talla.":cur.id==="cambia"?"Elige una opción: con 1 filtro o Pack 3 colores.":"Elige un tamaño."):cur.id==="cambia"&&fil.length<nInc(cur,size)?(nInc(cur,size)===1?"Elige el color del filtro.":"Elige "+nInc(cur,size)+" colores de filtro."):!c1?(com?"Elige un color.":"Elige el color de la pantalla."):!com&&!cur.acc&&!c2?(cur.id==="cambia"?"Elige el color de las patas.":"Elige el color de la base."):com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
  const same=cart.find(l=>l.id===cur.id&&l.size===size&&l.c1===c1&&l.c2===c2&&l.txt===txt);
- if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2,txt,q:qty});save();drawCart();$("addov").hidden=true};
+ if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2,txt,q:qty,...(cur.id==="cambia"?{f:fil.slice()}:{})});save();drawCart();$("addov").hidden=true};
 $("col").addEventListener("click",e=>{const b=e.target.closest(".add");if(b)openAdd(b.dataset.id)});
 /* ---------- pedido ---------- */
-const colTxt=l=>byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
-const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:(d.cat==="comederos"?"Comedero ":"Lámpara ")+d.name+(d.sizes.length>1?(d.cat==="comederos"?" talla ":" ")+l.size:""),sub:s&&s.price!=null?s.price*l.q:null}};
+const lx=l=>Math.max(0,(l.f||[]).length-nInc(byId(l.id),l.size));
+const colTxt=l=>l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
+const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:d.pre+d.name+(d.sizes.length>1?(d.cat==="comederos"?" talla ":d.id==="cambia"?" · ":" ")+l.size:""),sub:s&&s.price!=null?(s.price+lx(l)*FILTRO.extra)*l.q:null}};
 function drawCart(){const n=cart.reduce((a,l)=>a+l.q,0);$("cartn").textContent=n;$("cartbtn").hidden=!n;
  let tot=0,pend=0;$("lines").innerHTML=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;
   return `<div class="li"><span><b>${l.q} × ${esc(x.label)}</b> · ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}</span><button class="rm" type="button" data-i="${i}">Quitar</button><small>${esc([colTxt(l),l.txt&&"Nombre: "+l.txt].filter(Boolean).join(" · "))}</small></div>`}).join("")||'<p class="sub">Tu pedido está vacío.</p>';

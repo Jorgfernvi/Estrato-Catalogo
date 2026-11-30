@@ -34,3 +34,11 @@ Las lámparas se cuentan con `script-promo.gs` (pegarlo en el Apps Script): cuen
 1. Crear un repo nuevo en GitHub (ej. `estrato-tienda`) y subir esta carpeta.
 2. Settings → Pages → main, / (root).
 3. El número de WhatsApp está en `WSP` dentro de `index.html` (hoy 922 128 784).
+
+## Lámpara Color Cambiable (EST-014) y Filtro de color (EST-015)
+- Los precios salen del Excel: EST-014 es la lámpara con 1 filtro y EST-015 es el filtro suelto. Estos dos códigos se reconocen por SKU, así que el nombre en el Excel puede ser cualquiera.
+- En `index.html`, `FILTRO={extra:45,pack:3,packPrecio:219}`:
+  - `extra` es el precio de cada filtro adicional comprado junto con la lámpara.
+  - `packPrecio` es el precio del Pack 3 colores (lámpara + 3 filtros). La web muestra tachada la suma normal: lámpara + 2 filtros sueltos.
+- El 15% de lanzamiento se aplica a la lámpara en cualquiera de las dos opciones; no se aplica a los filtros.
+- Fotos: `fotos/EST-014.webp` y `fotos/EST-015.webp`.
