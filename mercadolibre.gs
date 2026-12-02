@@ -23,7 +23,7 @@
 
 var ML = {
   MODO: "prueba",              // "prueba" | "validar" | "publicar"
-  TIPO: "gold_special",        // gold_special = Clásica · gold_pro = Premium (cuotas sin interés, comisión mayor)
+  TIPO: "gold_pro",            // gold_special = Clásica · gold_pro = Premium (cuotas sin interés, comisión mayor)
   CUBRIR_COMISION: true,       // true: sube el precio para que te quede lo mismo que en la web después de la comisión
   COMISION_PCT: 30,            // lo que te cobra ML por venta, en %. Precio ML = precio web / (1 - 30 %). Pon 0 para que el script le pregunte la comisión a ML
   REDONDEO: 0.9,               // los precios terminan en ,90 (pon 0 para redondear a soles enteros)
