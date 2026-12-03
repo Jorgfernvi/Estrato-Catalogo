@@ -42,3 +42,9 @@ Las lámparas se cuentan con `script-promo.gs` (pegarlo en el Apps Script): cuen
   - `packPrecio` es el precio del Pack 3 colores (lámpara + 3 filtros). La web muestra tachada la suma normal: lámpara + 2 filtros sueltos.
 - El 15% de lanzamiento se aplica a la lámpara en cualquiera de las dos opciones; no se aplica a los filtros.
 - Fotos: `fotos/EST-014.webp` y `fotos/EST-015.webp`.
+
+## Correo de pedido
+En el carrito hay un campo **Correo (opcional)**. Si el cliente lo llena, al enviar el pedido le llega un correo con el código `EST-...`, los productos, colores y nombre, el total referencial, la entrega, cómo pagar y un botón de WhatsApp. El correo también queda en "Pedidos Web" dentro de la nota (`[Correo ...]`) y en el mensaje de WhatsApp.
+- Se envía desde `correo-pedido.gs` (pegarlo en el Apps Script; los pasos están al inicio del archivo). Solo actúa con pedidos `EST-` que traen correo, así que Figurama no cambia.
+- En `CORREO` (arriba del archivo) se cambian el remitente, el correo de respuesta, la copia para ti, el plazo y los medios de pago.
+- Un correo por pedido y como máximo `MAX_DIA` al día (Gmail gratuito permite unos 100 al día).
