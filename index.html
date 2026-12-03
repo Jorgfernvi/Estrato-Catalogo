@@ -452,7 +452,11 @@ applyPrices([]);
 try{const c=JSON.parse(localStorage.getItem(PKEY)||"null");if(c&&Array.isArray(c.items)&&Date.now()-c.t<7*864e5){applyPrices(c.items);if(typeof c.vendidas==="number")vendidas=c.vendidas;if(c.updated)$("upd").textContent="Precios al "+c.updated;loading=false}}catch(e){}
 if(CATS.some(c=>c.id===location.hash.slice(1)))cat=location.hash.slice(1);refresh();
 setTimeout(()=>{if(loading){loading=false;refresh()}},10000);
-function live(){if(API)fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.items))return;loading=false;applyPrices(j.items);try{localStorage.setItem(PKEY,JSON.stringify({t:Date.now(),items:j.items,vendidas:j.promo&&j.promo.vendidas,updated:j.updated||""}))}catch(e){}if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(pend.length){cart.push(...pend.filter(okLine));pend=[];save()}if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{if(loading){loading=false;refresh()}})}
+function live(){if(API)fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.items))return;loading=false;liveOk=true;applyPrices(j.items);try{localStorage.setItem(PKEY,JSON.stringify({t:Date.now(),items:j.items,vendidas:j.promo&&j.promo.vendidas,updated:j.updated||""}))}catch(e){}if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(pend.length){cart.push(...pend.filter(okLine));pend=[];save()}if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{if(loading){loading=false;refresh()}})}
+/* precios.json: copia de los precios del Excel que una tarea de GitHub actualiza cada 30 min.
+   Está en el mismo dominio, así que carga al instante; luego live() confirma con el Excel. */
+let liveOk=false;
+fetch("precios.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(liveOk||!j||!Array.isArray(j.items)||!j.items.length)return;loading=false;applyPrices(j.items);if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{});
 live();setInterval(live,300000);
 </script>
 </body>

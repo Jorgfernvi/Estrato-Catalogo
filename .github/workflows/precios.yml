@@ -1,0 +1,61 @@
+# Copia los precios del Excel (script de Google) a precios.json cada 30 minutos.
+# La web lee precios.json desde su propio dominio, así los precios salen al instante.
+# Para actualizar ya: pestaña Actions → "Actualizar precios" → Run workflow.
+name: Actualizar precios
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: precios
+  cancel-in-progress: false
+
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Leer precios del Excel
+        id: leer
+        run: |
+          API=$(grep -o 'const API="[^"]*"' index.html | cut -d'"' -f2)
+          if ! curl -sSfL --max-time 60 "$API" -o nuevo.json; then
+            echo "::warning::El script de Google no respondió; se deja precios.json como estaba."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! jq -e '(.items|type=="array") and (.items|length>0)' nuevo.json >/dev/null; then
+            echo "::warning::La respuesta no trae precios; se deja precios.json como estaba."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Solo las filas de Estrato (EST-), sin las de Figurama
+          jq -S '{items:[.items[]|select((.sku//"")|test("^EST-";"i"))],promo:.promo,updated:.updated}' nuevo.json > filtrado.json
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar si cambió
+        if: steps.leer.outputs.ok == 'true'
+        id: guardar
+        run: |
+          comparar='{items,promo}'
+          if [ -f precios.json ] && [ "$(jq -S "$comparar" precios.json)" = "$(jq -S "$comparar" filtrado.json)" ]; then
+            echo "Sin cambios de precio."; echo "cambio=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          mv filtrado.json precios.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add precios.json
+          git commit -m "Precios actualizados desde el Excel"
+          git push
+          echo "cambio=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar la web
+        if: steps.guardar.outputs.cambio == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "::notice::GitHub Pages publicará con el push."
