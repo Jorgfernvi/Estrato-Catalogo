@@ -43,6 +43,12 @@ Las lámparas se cuentan con `script-promo.gs` (pegarlo en el Apps Script): cuen
 - El 15% de lanzamiento se aplica a la lámpara en cualquiera de las dos opciones; no se aplica a los filtros.
 - Fotos: `fotos/EST-014.webp` y `fotos/EST-015.webp`.
 
+## Precios automáticos (precios.json)
+Una tarea de GitHub (`.github/workflows/precios.yml`) lee el script de Google cada 30 minutos y guarda las filas `EST-` en `precios.json`, solo si algún precio cambió. La web carga primero `precios.json` (mismo dominio, instantáneo) y luego confirma con el Excel en segundo plano.
+- Para actualizar en el momento: pestaña **Actions → Actualizar precios → Run workflow**.
+- Si el script de Google no responde, `precios.json` se queda como estaba.
+- GitHub pausa las tareas programadas tras 60 días sin actividad en el repo; si pasa, se reactiva desde la misma pestaña Actions.
+
 ## Correo de pedido
 En el carrito hay un campo **Correo (opcional)**. Si el cliente lo llena, al enviar el pedido le llega un correo con el código `EST-...`, los productos, colores y nombre, el total referencial, la entrega, cómo pagar y un botón de WhatsApp. El correo también queda en "Pedidos Web" dentro de la nota (`[Correo ...]`) y en el mensaje de WhatsApp.
 - Se envía desde `correo-pedido.gs` (pegarlo en el Apps Script; los pasos están al inicio del archivo). Solo actúa con pedidos `EST-` que traen correo, así que Figurama no cambia.

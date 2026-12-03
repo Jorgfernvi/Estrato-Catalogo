@@ -6,6 +6,8 @@
 <title>Estrato · Objetos en capas</title>
 <meta name="description" content="Comederos con el nombre de tu mascota y lámparas de luz cálida, impresos en capas en Lima.">
 <link rel="icon" href="icono.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +57,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,te
 .price{font:700 24px Outfit,sans-serif;white-space:nowrap}
 .price small{font-weight:500;font-size:13px;color:var(--mute);margin-right:3px}
 .price.q{font-size:16px;color:var(--mute);font-weight:500}
+.price.sk{display:inline-block;width:84px;height:26px;border-radius:8px;background:linear-gradient(90deg,var(--crema2) 25%,#f7f2ea 50%,var(--crema2) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.price.sk{animation:none}}
 .eta{font-size:13px;color:var(--mute);text-align:right}
 .add{font:600 15px Outfit,sans-serif;height:46px;border-radius:999px;border:0;background:var(--cacao);color:var(--crema);cursor:pointer;margin-top:10px}
 .add:hover{background:var(--naranja);color:#fff}
@@ -340,6 +345,7 @@ function applyPrices(items){
   if(l!=null){k.price=FILTRO.packPrecio;k.sku=c.sizes[0].sku;k.was=f!=null?l+(FILTRO.pack-1)*f:null}}
  /* fila sin talla en un modelo con tallas: no se adivina; se avisa en la consola */
  for(const [d,it] of loose)console.warn("Estrato: la fila '"+it.name+"' no dice la talla (S, M o L); renómbrala en el Excel.")}
+const PQ=()=>loading?"Cargando precio…":"Precio a consultar";
 const minP=d=>{const p=d.sizes.map(s=>s.price).filter(v=>v!=null);return p.length?Math.min(...p):null};
 const GUIDE={S:["10 cm","14 cm · 400 ml","hasta 8 kg","Gatos, Shih Tzu, Pomerania"],M:["15 cm","16 cm · 700 ml","8 a 20 kg","Cocker, Beagle, Schnauzer"],L:["20 cm","18 cm · 1 L","20 a 35 kg","Labrador, Golden, Husky"]};
 let cat=CATS.map(c=>c.id).find(id=>!PRONTO(id))||"comederos";
@@ -349,7 +355,7 @@ function deal(d){if(d.id!=="cambia")return"";const k=d.sizes[1],f=byId("filtro")
 function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO(d.cat);
  return `<article class="card"><div class="art"><img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy"></div>
  <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
- <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`<span class="price q">Precio a consultar</span>`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">Hecho a pedido</span>`}</div>
+ <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">Hecho a pedido</span>`}</div>
  ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
 function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
@@ -371,14 +377,14 @@ let pend=cart.filter(l=>!okLine(l));cart=cart.filter(okLine); /* los productos n
 const save=()=>{try{localStorage.setItem("estrato-cart",JSON.stringify(cart))}catch(e){}};
 let cur=null,qty=1,c1="",c2="",size="",fil=[];
 const swHTML=sel=>ALLC.map(([n,h])=>`<button type="button" aria-pressed="${Array.isArray(sel)?sel.includes(n):n===sel}" aria-label="${n}" title="${n}" data-n="${n}" style="background:${h}"></button>`).join("");
-function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?(s.was?"<s>S/ "+money(s.was)+"</s> ":"")+"S/ "+money(s.price):"Precio a consultar"}</small></button>`).join("")}
+function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?(s.was?"<s>S/ "+money(s.was)+"</s> ":"")+"S/ "+money(s.price):PQ()}</small></button>`).join("")}
 const filExtra=()=>Math.max(0,fil.length-nInc(cur,size));
 function drawFil(){const n=nInc(cur,size),x=filExtra();$("sw1").innerHTML=swHTML(fil);
  $("sw1l").textContent=(fil.length?fil.join(", ")+". ":"")+(size?(fil.length<n?(n===1?"Elige el color del filtro incluido.":"Elige "+n+" colores ("+fil.length+" de "+n+")."):"")+(x?x+(x===1?" filtro extra":" filtros extra")+" a S/ "+money(FILTRO.extra)+". ":"")+"Toca más colores para sumar filtros extra a S/ "+money(FILTRO.extra)+" c/u.":"Primero elige una opción.")}
 function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
  if(cur.id==="cambia"&&s&&s.price!=null){const x=filExtra(),b=s.price+x*FILTRO.extra,L=cur.sizes[0].price,ds=pr?L-dprice(L):0;
   $("adds").textContent="S/ "+money(b-ds)+(ds?" con "+PROMO.pct+"% de lanzamiento en la lámpara (antes S/ "+money(b)+")":"")+(s.was?" · por separado S/ "+money(s.was+x*FILTRO.extra):"")+(x?" · incluye "+x+(x===1?" filtro extra":" filtros extra"):"")+" · hecho a pedido";return}
- $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):"Precio a consultar")+" · hecho a pedido"}
+ $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):PQ())+" · hecho a pedido"}
 function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
@@ -440,8 +446,18 @@ function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);
 function drawPromo(){const b=$("promo"),q=quedan();b.hidden=!q;if(q)b.innerHTML=`<b>Lanzamiento Estrato:</b> ${PROMO.pct}% de descuento en las primeras ${PROMO.cupos} lámparas<span class="q">${q===1?"queda 1":"quedan "+q}</span>`}
 function refresh(){drawPromo();for(const c of CATS)$("n-"+c.id).textContent=PRONTO(c.id)?"Próximamente":"Ver los "+DATA.filter(d=>d.cat===c.id).length+" modelos";
  $("tab-comederos").innerHTML="Comederos"+(PRONTO("comederos")?'<span class="soon">Pronto</span>':"");render();drawCart()}
-applyPrices([]);if(CATS.some(c=>c.id===location.hash.slice(1)))cat=location.hash.slice(1);refresh();
-function live(){if(API)fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.items))return;applyPrices(j.items);if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(pend.length){cart.push(...pend.filter(okLine));pend=[];save()}if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{})}
+/* precios: se muestran al instante los últimos guardados en este navegador (si tienen menos de 7 días);
+   mientras responde el Excel, en vez de "Precio a consultar" se ve una barra de carga */
+const PKEY="estrato-precios";let loading=!!API;
+applyPrices([]);
+try{const c=JSON.parse(localStorage.getItem(PKEY)||"null");if(c&&Array.isArray(c.items)&&Date.now()-c.t<7*864e5){applyPrices(c.items);if(typeof c.vendidas==="number")vendidas=c.vendidas;if(c.updated)$("upd").textContent="Precios al "+c.updated;loading=false}}catch(e){}
+if(CATS.some(c=>c.id===location.hash.slice(1)))cat=location.hash.slice(1);refresh();
+setTimeout(()=>{if(loading){loading=false;refresh()}},10000);
+function live(){if(API)fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.items))return;loading=false;liveOk=true;applyPrices(j.items);try{localStorage.setItem(PKEY,JSON.stringify({t:Date.now(),items:j.items,vendidas:j.promo&&j.promo.vendidas,updated:j.updated||""}))}catch(e){}if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(pend.length){cart.push(...pend.filter(okLine));pend=[];save()}if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{if(loading){loading=false;refresh()}})}
+/* precios.json: copia de los precios del Excel que una tarea de GitHub actualiza cada 30 min.
+   Está en el mismo dominio, así que carga al instante; luego live() confirma con el Excel. */
+let liveOk=false;
+fetch("precios.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(liveOk||!j||!Array.isArray(j.items)||!j.items.length)return;loading=false;applyPrices(j.items);if(j.promo&&typeof j.promo.vendidas==="number")vendidas=j.promo.vendidas;if(j.updated)$("upd").textContent="Precios al "+j.updated;refresh()}).catch(()=>{});
 live();setInterval(live,300000);
 </script>
 </body>

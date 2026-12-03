@@ -1,0 +1,168 @@
+{
+  "items": [
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Circular(18cm x 16 cm)",
+      "note": "Incluye Luz Led",
+      "price": 111.5,
+      "sku": "EST-001",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara cilindrica (12cm x 12cm x 20cm)",
+      "note": "Incluye Luz Led",
+      "price": 82.5,
+      "sku": "EST-002",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Lampara Panal (18cm)",
+      "note": "Incluye Luz Led",
+      "price": 151,
+      "sku": "EST-003",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Capsula ( 18cm)",
+      "note": "",
+      "price": 101,
+      "sku": "EST-004",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Lampara Coral ( 22 cm)",
+      "note": "",
+      "price": 129,
+      "sku": "EST-005",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Espiral Grande",
+      "note": "",
+      "price": 149,
+      "sku": "EST-006",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Espiral Mediana",
+      "note": "",
+      "price": 111,
+      "sku": "EST-007",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Remolino (19cm)",
+      "note": "",
+      "price": 77,
+      "sku": "EST-008",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Lampara LLama (25cm)",
+      "note": "",
+      "price": 111.5,
+      "sku": "EST-009",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Lampara Pagoda",
+      "note": "",
+      "price": 146,
+      "sku": "EST-010",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Oleaje",
+      "note": "",
+      "price": 92,
+      "sku": "EST-011",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Vela",
+      "note": "",
+      "price": 97.5,
+      "sku": "EST-012",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Lampara de Mesa",
+      "note": "",
+      "price": 119,
+      "sku": "EST-013",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Lampara Color Cambiable",
+      "note": "",
+      "price": 151,
+      "sku": "EST-014",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Color cambiable",
+      "note": "",
+      "price": 58.5,
+      "sku": "EST-015",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Lampara Luminous",
+      "note": "",
+      "price": 90.5,
+      "sku": "EST-016",
+      "stock": 0
+    }
+  ],
+  "promo": {
+    "vendidas": 1
+  },
+  "updated": "03/12/2026 18:23"
+}
