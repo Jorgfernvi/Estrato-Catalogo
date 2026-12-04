@@ -229,6 +229,12 @@ function imgErr(el){const fb=el.dataset.fb;if(fb&&!el.src.endsWith(fb)){el.class
 /* ===================== CONFIGURACIÓN DE ESTRATO ===================== */
 const SHOP={name:"Estrato"};
 const WSP="51922128784"; /* WhatsApp con código de país, solo dígitos */
+/* ANALÍTICA (Google Analytics 4). Pega aquí tu ID de medición ("G-XXXXXXXXXX"). Vacío = no se mide nada. */
+const GA_ID="";
+if(GA_ID&&!/localhost|127\.0\.0\.1|^$/.test(location.hostname)){const g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(g);
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",GA_ID,{anonymize_ip:true})}
+/* track: envía un evento a GA4 (si está activo). Nunca manda nombre, celular ni dirección del cliente. */
+function track(ev,p){try{if(window.gtag)gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}catch(e){}}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
 /*
@@ -365,7 +371,7 @@ function render(){const c=CATS.find(x=>x.id===cat),o=CATS.find(x=>x.id!==cat),l=
   <section class="band"><div class="wrap"><div class="grid">${l.map(card).join("")}</div>${extra(c)}
   <div class="cross"><span>¿Buscas ${c.id==="comederos"?"una lámpara":"un comedero"}?</span><a href="#${o.id}" data-c="${o.id}">Ver ${o.name.toLowerCase()} →</a></div></div></section>`;
  for(const a of document.querySelectorAll("#tabs a[data-c]"))a.toggleAttribute("aria-current",a.dataset.c===cat),a.dataset.c===cat?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")}
-function go(id,scroll){if(!CATS.some(c=>c.id===id))return;cat=id;render();if(scroll)requestAnimationFrame(()=>$(id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}))}
+function go(id,scroll){if(!CATS.some(c=>c.id===id))return;cat=id;render();track("ver_coleccion",{coleccion:id});if(scroll)requestAnimationFrame(()=>$(id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}))}
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-c]");if(!a)return;e.preventDefault();history.replaceState(null,"","#"+a.dataset.c);go(a.dataset.c,true)});
 addEventListener("hashchange",()=>go(location.hash.slice(1),true));
 $("pal").innerHTML=COLORS.map(([g,cs])=>`<div class="grp">${g}</div><div class="pal">${cs.map(([n,h])=>`<span><i style="background:${h}"></i>${n}</span>`).join("")}</div>`).join("");
@@ -384,7 +390,7 @@ function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
  if(cur.id==="cambia"&&s&&s.price!=null){const x=filExtra(),b=s.price+x*FILTRO.extra,L=cur.sizes[0].price,ds=pr?L-dprice(L):0;
   $("adds").textContent="S/ "+money(b-ds)+(ds?" con "+PROMO.pct+"% de lanzamiento en la lámpara (antes S/ "+money(b)+")":"")+(s.was?" · por separado S/ "+money(s.was+x*FILTRO.extra):"")+(x?" · incluye "+x+(x===1?" filtro extra":" filtros extra"):"")+" · hecho a pedido";return}
  $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):PQ())+" · hecho a pedido"}
-function openAdd(id){cur=byId(id);if(!cur)return;qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
+function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat}]});qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
  $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":"Color de la base";$("c2box").hidden=!!cur.acc;$("namebox").hidden=!com;
@@ -402,7 +408,7 @@ $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.t
  if(cur.id==="cambia")c1=fil.join(", ");
  const m=!size?(com?"Elige una talla.":cur.id==="cambia"?"Elige una opción: con 1 filtro o Pack 3 colores.":"Elige un tamaño."):cur.id==="cambia"&&fil.length<nInc(cur,size)?(nInc(cur,size)===1?"Elige el color del filtro.":"Elige "+nInc(cur,size)+" colores de filtro."):!c1?(com?"Elige un color.":"Elige el color de la pantalla."):!com&&!cur.acc&&!c2?(cur.id==="cambia"?"Elige el color de las patas.":"Elige el color de la base."):com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
  const same=cart.find(l=>l.id===cur.id&&l.size===size&&l.c1===c1&&l.c2===c2&&l.txt===txt);
- if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2,txt,q:qty,...(cur.id==="cambia"?{f:fil.slice()}:{})});save();drawCart();$("addov").hidden=true};
+ if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2,txt,q:qty,...(cur.id==="cambia"?{f:fil.slice()}:{})});save();drawCart();$("addov").hidden=true;{const pr=(cur.sizes.find(z=>z.k===size)||{}).price;track("add_to_cart",{value:pr!=null?pr*qty:undefined,items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat,item_variant:size,quantity:qty,price:pr!=null?pr:undefined}]})}};
 $("col").addEventListener("click",e=>{const b=e.target.closest(".add");if(b)openAdd(b.dataset.id)});
 /* ---------- pedido ---------- */
 const lx=l=>Math.max(0,(l.f||[]).length-nInc(byId(l.id),l.size));
@@ -429,12 +435,15 @@ function msg(){$("addrbox").hidden=v("cdel")!=="Delivery";const s=$("send");
  if(check()){s.removeAttribute("href");s.setAttribute("aria-disabled","true");s.style.opacity=".55"}
  else{s.href="https://wa.me/"+WSP+"?text="+encodeURIComponent(text());s.removeAttribute("aria-disabled");s.style.opacity=""}
  try{const o={};for(const k of F)o[k]=$(k).value;localStorage.setItem("estrato-cli",JSON.stringify(o))}catch(e){}}
-$("send").addEventListener("click",e=>{const m=check();$("carterr").textContent=m;if(m){e.preventDefault();return}logOrder();setTimeout(()=>{newCode();msg()},800)},true);
+$("send").addEventListener("click",e=>{const m=check();$("carterr").textContent=m;if(m){e.preventDefault();return}{const P=promoCart(),t=cart.reduce((a,l)=>a+(line(l).sub||0),0)-P.monto;track("pedido_whatsapp",{value:t,piezas:cart.reduce((a,l)=>a+l.q,0),entrega:v("cdel")})}logOrder();setTimeout(()=>{newCode();msg()},800)},true);
 $("send").tabIndex=0;$("send").setAttribute("role","button");
 $("send").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!$("send").href){e.preventDefault();$("carterr").textContent=check()}});
 for(const k of F)$(k).addEventListener(k==="cdel"||k==="cdate"?"change":"input",()=>{$("carterr").textContent="";msg()});
 $("lines").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;cart.splice(+b.dataset.i,1);save();drawCart();if(!cart.length)$("cartov").hidden=true});
-$("cartbtn").onclick=()=>{drawCart();$("cartov").hidden=false};
+/* clics a WhatsApp (fuera del pedido) y a redes */
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||a.id==="send")return;const h=a.href;
+ if(/wa\.me|whatsapp/.test(h))track("click_whatsapp",{lugar:a.id||a.className||"link"});else if(/instagram\.com|tiktok\.com/.test(h))track("click_redes",{red:/tiktok/.test(h)?"tiktok":"instagram"})});
+$("cartbtn").onclick=()=>{drawCart();$("cartov").hidden=false;track("view_cart")};
 $("cartx").onclick=()=>{$("cartov").hidden=true};
 for(const o of [$("addov"),$("cartov")])o.addEventListener("click",e=>{if(e.target===o)o.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("addov").hidden=true;$("cartov").hidden=true}});
