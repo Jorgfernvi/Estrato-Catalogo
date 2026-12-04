@@ -52,3 +52,14 @@ Las lámparas se cuentan con `script-promo.gs` (pegarlo en el Apps Script): cuen
   - `packPrecio` es el precio del Pack 3 colores (lámpara + 3 filtros). La web muestra tachada la suma normal: lámpara + 2 filtros sueltos.
 - El 15% de lanzamiento se aplica a la lámpara en cualquiera de las dos opciones; no se aplica a los filtros.
 - Fotos: `fotos/EST-014.webp` y `fotos/EST-015.webp`.
+
+## Precios automáticos (precios.json)
+Una tarea de GitHub (`.github/workflows/precios.yml`) lee el script de Google cada 30 minutos y guarda las filas `EST-` en `precios.json`, solo si algún precio cambió. La web carga primero `precios.json` (mismo dominio, instantáneo) y luego confirma con el Excel en segundo plano.
+- Para actualizar en el momento: pestaña **Actions → Actualizar precios → Run workflow**.
+- Si el script de Google no responde, `precios.json` se queda como estaba.
+- GitHub pausa las tareas programadas tras 60 días sin actividad en el repo; si pasa, se reactiva desde la misma pestaña Actions.
+
+## Analítica (Google Analytics 4)
+En `index.html`, `GA_ID="G-PSVQ3GQBHL"` envía las visitas y eventos directo a GA4 (no mide en localhost; vacío = nada).
+`GTM_ID` está vacío a propósito: si algún día usas Tag Manager (`GTM-W739K7KJ`), ponlo ahí pero **no** agregues dentro de GTM otra etiqueta de GA4 con el mismo `G-`, o cada visita se contaría dos veces.
+Eventos: `ver_coleccion`, `select_item`, `add_to_cart`, `view_cart`, `pedido_whatsapp` (con el total), `click_whatsapp`, `click_redes`. Nunca se envían nombre, celular ni dirección del cliente.
