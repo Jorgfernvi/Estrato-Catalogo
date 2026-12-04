@@ -49,6 +49,9 @@ Una tarea de GitHub (`.github/workflows/precios.yml`) lee el script de Google ca
 - Si el script de Google no responde, `precios.json` se queda como estaba.
 - GitHub pausa las tareas programadas tras 60 días sin actividad en el repo; si pasa, se reactiva desde la misma pestaña Actions.
 
-## Analítica (Google Analytics 4)
-En `index.html`, `GA_ID=""`: pega tu ID de medición (`G-XXXXXXXXXX`) para empezar a medir. Vacío = no se carga nada.
+## Analítica (Google Tag Manager → GA4)
+En `index.html`, `GTM_ID="GTM-W739K7KJ"` carga el contenedor de Tag Manager (no se carga en localhost; vacío = nada). Lo que se mide se configura dentro de Tag Manager:
+- Etiqueta **Google tag** con el ID de GA4 (`G-…`), activador *All Pages*.
+- Etiqueta **Evento de GA4**, nombre `{{Event}}`, activador *Evento personalizado* con regex `ver_coleccion|select_item|add_to_cart|view_cart|pedido_whatsapp|click_whatsapp|click_redes`.
+Cada evento llega al `dataLayer` con `currency: "PEN"` y sus datos (producto, valor, piezas, entrega).
 Eventos que se registran: `ver_coleccion`, `select_item` (abre un producto), `add_to_cart`, `view_cart`, `pedido_whatsapp` (envía el pedido, con el total), `click_whatsapp` y `click_redes`. Nunca se envían nombre, celular ni dirección del cliente.

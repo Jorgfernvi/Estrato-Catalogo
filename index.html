@@ -230,11 +230,10 @@ function imgErr(el){const fb=el.dataset.fb;if(fb&&!el.src.endsWith(fb)){el.class
 const SHOP={name:"Estrato"};
 const WSP="51922128784"; /* WhatsApp con código de país, solo dígitos */
 /* ANALÍTICA (Google Analytics 4). Pega aquí tu ID de medición ("G-XXXXXXXXXX"). Vacío = no se mide nada. */
-const GA_ID="";
-if(GA_ID&&!/localhost|127\.0\.0\.1|^$/.test(location.hostname)){const g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(g);
- window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",GA_ID,{anonymize_ip:true})}
-/* track: envía un evento a GA4 (si está activo). Nunca manda nombre, celular ni dirección del cliente. */
-function track(ev,p){try{if(window.gtag)gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}catch(e){}}
+const GTM_ID="GTM-W739K7KJ";
+window.dataLayer=window.dataLayer||[];
+if(GTM_ID&&!/localhost|127\.0\.0\.1|^$/.test(location.hostname)){dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});const g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtm.js?id="+GTM_ID;document.head.appendChild(g)}
+function track(ev,p){try{dataLayer.push(Object.assign({event:ev,currency:"PEN"},p||{}))}catch(e){}}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
 /*
