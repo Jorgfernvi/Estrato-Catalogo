@@ -159,10 +159,100 @@
       "price": 90.5,
       "sku": "EST-016",
       "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Comedero 2 piezas (12 cm) Plato de 14.7 cm",
+      "note": "",
+      "price": 81,
+      "sku": "EST-017",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Comedero 2 piezas (15 cm) Plato de 14.7",
+      "note": "",
+      "price": 89,
+      "sku": "EST-018",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 3,
+      "name": "Japandi Gatos Grande 8cm alto (13.5 cm)",
+      "note": "",
+      "price": 120.5,
+      "sku": "EST-019",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Japandi Gatos Grande 7cm alto (17cm)",
+      "note": "",
+      "price": 82.5,
+      "sku": "EST-020",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Japandi Gatos Grande 5.5cm alto (21cm)",
+      "note": "",
+      "price": 58.5,
+      "sku": "EST-021",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Comedero Redondo S 11cm alto (14.7cm)",
+      "note": "",
+      "price": 89,
+      "sku": "EST-022",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Comedero Redondo M 11cm alto (14.7cm)",
+      "note": "",
+      "price": 102,
+      "sku": "EST-023",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 3,
+      "name": "Comedero Redondo L 11cm alto (14.7cm)",
+      "note": "",
+      "price": 127.5,
+      "sku": "EST-024",
+      "stock": 0
+    },
+    {
+      "cat": "Mascotas",
+      "cus": false,
+      "days": 2,
+      "name": "Comedero Ondulado L(16cm)",
+      "note": "",
+      "price": 102,
+      "sku": "EST-025",
+      "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "03/12/2026 18:23"
+  "updated": "06/12/2026 19:27"
 }
