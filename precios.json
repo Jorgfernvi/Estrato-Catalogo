@@ -6,7 +6,7 @@
       "days": 2,
       "name": "Lampara Circular(18cm x 16 cm)",
       "note": "Incluye Luz Led",
-      "price": 111.5,
+      "price": 110,
       "sku": "EST-001",
       "stock": 0
     },
@@ -16,7 +16,7 @@
       "days": 2,
       "name": "Lampara cilindrica (12cm x 12cm x 20cm)",
       "note": "Incluye Luz Led",
-      "price": 82.5,
+      "price": 81,
       "sku": "EST-002",
       "stock": 0
     },
@@ -26,7 +26,7 @@
       "days": 3,
       "name": "Lampara Panal (18cm)",
       "note": "Incluye Luz Led",
-      "price": 151,
+      "price": 144.5,
       "sku": "EST-003",
       "stock": 0
     },
@@ -36,7 +36,7 @@
       "days": 2,
       "name": "Lampara Capsula ( 18cm)",
       "note": "",
-      "price": 101,
+      "price": 98,
       "sku": "EST-004",
       "stock": 0
     },
@@ -46,7 +46,7 @@
       "days": 3,
       "name": "Lampara Coral ( 22 cm)",
       "note": "",
-      "price": 129,
+      "price": 126,
       "sku": "EST-005",
       "stock": 0
     },
@@ -56,7 +56,7 @@
       "days": 2,
       "name": "Lampara Espiral Grande",
       "note": "",
-      "price": 149,
+      "price": 147.5,
       "sku": "EST-006",
       "stock": 0
     },
@@ -66,7 +66,7 @@
       "days": 2,
       "name": "Lampara Espiral Mediana",
       "note": "",
-      "price": 111,
+      "price": 110,
       "sku": "EST-007",
       "stock": 0
     },
@@ -76,7 +76,7 @@
       "days": 2,
       "name": "Lampara Remolino (19cm)",
       "note": "",
-      "price": 77,
+      "price": 76,
       "sku": "EST-008",
       "stock": 0
     },
@@ -86,7 +86,7 @@
       "days": 3,
       "name": "Lampara LLama (25cm)",
       "note": "",
-      "price": 111.5,
+      "price": 110,
       "sku": "EST-009",
       "stock": 0
     },
@@ -96,7 +96,7 @@
       "days": 3,
       "name": "Lampara Pagoda",
       "note": "",
-      "price": 146,
+      "price": 135.5,
       "sku": "EST-010",
       "stock": 0
     },
@@ -106,7 +106,7 @@
       "days": 2,
       "name": "Lampara Oleaje",
       "note": "",
-      "price": 92,
+      "price": 91,
       "sku": "EST-011",
       "stock": 0
     },
@@ -116,7 +116,7 @@
       "days": 2,
       "name": "Lampara Vela",
       "note": "",
-      "price": 97.5,
+      "price": 96.5,
       "sku": "EST-012",
       "stock": 0
     },
@@ -126,7 +126,7 @@
       "days": 3,
       "name": "Lampara de Mesa",
       "note": "",
-      "price": 119,
+      "price": 117.5,
       "sku": "EST-013",
       "stock": 0
     },
@@ -136,7 +136,7 @@
       "days": 3,
       "name": "Lampara Color Cambiable",
       "note": "",
-      "price": 151,
+      "price": 150.5,
       "sku": "EST-014",
       "stock": 0
     },
@@ -156,7 +156,7 @@
       "days": 2,
       "name": "Lampara Luminous",
       "note": "",
-      "price": 90.5,
+      "price": 89,
       "sku": "EST-016",
       "stock": 0
     },
@@ -166,7 +166,7 @@
       "days": 2,
       "name": "Comedero 2 piezas (12 cm) Plato de 14.7 cm",
       "note": "",
-      "price": 81,
+      "price": 74.5,
       "sku": "EST-017",
       "stock": 0
     },
@@ -176,7 +176,7 @@
       "days": 2,
       "name": "Comedero 2 piezas (15 cm) Plato de 14.7",
       "note": "",
-      "price": 89,
+      "price": 81.5,
       "sku": "EST-018",
       "stock": 0
     },
@@ -186,7 +186,7 @@
       "days": 3,
       "name": "Japandi Gatos Grande 8cm alto (13.5 cm)",
       "note": "",
-      "price": 120.5,
+      "price": 110,
       "sku": "EST-019",
       "stock": 0
     },
@@ -196,7 +196,7 @@
       "days": 2,
       "name": "Japandi Gatos Grande 7cm alto (17cm)",
       "note": "",
-      "price": 82.5,
+      "price": 76,
       "sku": "EST-020",
       "stock": 0
     },
@@ -206,7 +206,7 @@
       "days": 2,
       "name": "Japandi Gatos Grande 5.5cm alto (21cm)",
       "note": "",
-      "price": 58.5,
+      "price": 54.5,
       "sku": "EST-021",
       "stock": 0
     },
@@ -216,7 +216,7 @@
       "days": 2,
       "name": "Comedero Redondo S 11cm alto (14.7cm)",
       "note": "",
-      "price": 89,
+      "price": 81.5,
       "sku": "EST-022",
       "stock": 0
     },
@@ -226,7 +226,7 @@
       "days": 2,
       "name": "Comedero Redondo M 11cm alto (14.7cm)",
       "note": "",
-      "price": 102,
+      "price": 93,
       "sku": "EST-023",
       "stock": 0
     },
@@ -236,7 +236,7 @@
       "days": 3,
       "name": "Comedero Redondo L 11cm alto (14.7cm)",
       "note": "",
-      "price": 127.5,
+      "price": 116,
       "sku": "EST-024",
       "stock": 0
     },
@@ -246,13 +246,133 @@
       "days": 2,
       "name": "Comedero Ondulado L(16cm)",
       "note": "",
-      "price": 102,
+      "price": 93,
       "sku": "EST-025",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Anillo 18cm Plato de 19cm",
+      "note": "",
+      "price": 130,
+      "sku": "EST-026",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Anillo 18cm Plato de 16cm",
+      "note": "",
+      "price": 119.5,
+      "sku": "EST-027",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Anillo 15cm Plato de 16cm",
+      "note": "",
+      "price": 107.5,
+      "sku": "EST-028",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Anillo 15cm Plato de 19cm",
+      "note": "",
+      "price": 118,
+      "sku": "EST-029",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "3 Anillos 10 cm alto (Bowl PEQUE)",
+      "note": "",
+      "price": 72,
+      "sku": "EST-030",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "3 Anillos 15 cm alto (Bowl peque)",
+      "note": "",
+      "price": 89.5,
+      "sku": "EST-031",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "3 Anillos 18 cm alto (Bowl peque)",
+      "note": "",
+      "price": 105.5,
+      "sku": "EST-032",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "3 Anillos 10 cm alto (Bowl 19cm)",
+      "note": "",
+      "price": 85,
+      "sku": "EST-033",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "3 Anillos 15 cm alto (Bowl 19cm)",
+      "note": "",
+      "price": 110,
+      "sku": "EST-034",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "3 Anillos 18 cm alto (Bowl 19cm)",
+      "note": "",
+      "price": 127.5,
+      "sku": "EST-035",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Acrux 20cm (Plato Grande)",
+      "note": "",
+      "price": 125,
+      "sku": "EST-036",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Acrux 18cm (Plato Grande)",
+      "note": "",
+      "price": 116.5,
+      "sku": "EST-037",
       "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "06/12/2026 19:27"
+  "updated": "08/12/2026 23:26"
 }
