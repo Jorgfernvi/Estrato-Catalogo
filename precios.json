@@ -356,7 +356,7 @@
       "days": 3,
       "name": "Acrux 20cm (Plato Grande)",
       "note": "",
-      "price": 125,
+      "price": 135,
       "sku": "EST-036",
       "stock": 0
     },
@@ -366,7 +366,7 @@
       "days": 3,
       "name": "Acrux 18cm (Plato Grande)",
       "note": "",
-      "price": 116.5,
+      "price": 126.5,
       "sku": "EST-037",
       "stock": 0
     }
@@ -374,5 +374,5 @@
   "promo": {
     "vendidas": 1
   },
-  "updated": "08/12/2026 23:26"
+  "updated": "11/12/2026 10:54"
 }
