@@ -212,6 +212,7 @@ footer a{color:var(--crema)}
  <div id="lines"></div><div class="tot"><span>Total referencial</span><span id="ctot"></span></div><div class="hint" id="totnote"></div>
  <label for="cname">Nombre y apellido *</label><input id="cname" maxlength="60" autocomplete="name" placeholder="Ej. Diego Ramírez">
  <label for="cphone">Celular *</label><input id="cphone" type="tel" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="Ej. 987 654 321">
+ <label for="cmail">Correo (opcional)</label><input id="cmail" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="Ej. diego@gmail.com"><div class="hint">Te enviamos el resumen de tu pedido con su código.</div>
  <label for="cdel">Entrega *</label><select id="cdel"><option value="Delivery">Envío a domicilio</option><option value="Recojo">Recojo en taller</option></select>
  <div id="addrbox"><label for="caddr">Dirección *</label><input id="caddr" maxlength="120" autocomplete="street-address" placeholder="Av. / Calle, número, dpto.">
  <label for="cdist">Distrito y ciudad *</label><input id="cdist" maxlength="40" placeholder="Ej. Surco, Lima">
@@ -421,16 +422,16 @@ function drawCart(){const n=cart.reduce((a,l)=>a+l.q,0);$("cartn").textContent=n
   return `<div class="li"><span><b>${l.q} × ${esc(x.label)}</b> · ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}</span><button class="rm" type="button" data-i="${i}">Quitar</button><small>${esc([colTxt(l),l.txt&&"Nombre: "+l.txt].filter(Boolean).join(" · "))}</small></div>`}).join("")||'<p class="sub">Tu pedido está vacío.</p>';
  const P=promoCart();if(P.n)$("lines").insertAdjacentHTML("beforeend",`<div class="li dsc"><span>Lanzamiento −${PROMO.pct}% en ${P.n} ${P.n===1?"lámpara":"lámparas"} · −S/ ${money(P.monto)}</span></div>`);
  $("ctot").textContent="S/ "+money(tot-P.monto);$("totnote").textContent=[pend?"Más "+pend+(pend===1?" pieza":" piezas")+" con precio por confirmar.":"",P.n?"El descuento se confirma al pagar, mientras queden cupos.":""].filter(Boolean).join(" ");msg()}
-const F=["cname","cphone","cdel","caddr","cdist","cref","cdate","cnote"];
+const F=["cname","cphone","cmail","cdel","caddr","cdist","cref","cdate","cnote"];
 try{const s=JSON.parse(localStorage.getItem("estrato-cli")||"{}");for(const k of F)if(s[k])$(k).value=s[k]}catch(e){}
 const v=k=>$(k).value.trim();
 let code="";function newCode(){const d=new Date(),p=n=>String(n).padStart(2,"0");code="EST-"+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
 newCode();
-function check(){if(!cart.length)return"Tu pedido está vacío.";if(!v("cname"))return"Escribe tu nombre.";if(v("cphone").replace(/\D/g,"").length<9)return"Escribe un celular válido (9 dígitos).";
+function check(){if(!cart.length)return"Tu pedido está vacío.";if(!v("cname"))return"Escribe tu nombre.";if(v("cphone").replace(/\D/g,"").length<9)return"Escribe un celular válido (9 dígitos).";if(v("cmail")&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("cmail")))return"Revisa tu correo o déjalo vacío.";
  if(v("cdel")==="Delivery"&&(!v("caddr")||!v("cdist")))return"Escribe tu dirección y distrito para el envío.";return""}
 function text(){const dl=v("cdel")==="Delivery";let tot=0,pend=0;
  const L=cart.map((l,i)=>{const x=line(l);if(x.sub==null)pend++;else tot+=x.sub;return `${i+1}. ${x.label} x${l.q} | ${colTxt(l)}${l.txt?' | Nombre: "'+l.txt+'"':""} | ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}`});
- return ["*PEDIDO ESTRATO*","Pedido: "+code,"","*Cliente*","Nombre: "+v("cname"),"Celular: "+v("cphone"),"Entrega: "+(dl?"Envío a domicilio":"Recojo en taller"),
+ return ["*PEDIDO ESTRATO*","Pedido: "+code,"","*Cliente*","Nombre: "+v("cname"),"Celular: "+v("cphone"),...(v("cmail")?["Correo: "+v("cmail")]:[]),"Entrega: "+(dl?"Envío a domicilio":"Recojo en taller"),
   ...(dl?["Dirección: "+v("caddr"),"Distrito: "+v("cdist"),...(v("cref")?["Referencia: "+v("cref")]:[])]:[]),...(v("cdate")?["Lo necesita para: "+v("cdate")]:[]),
   "","*Productos*",...L,...(promoCart().n?["Descuento lanzamiento "+PROMO.pct+"% ("+promoCart().n+(promoCart().n===1?" lámpara":" lámparas")+"): -S/ "+money(promoCart().monto)]:[]),"","Total referencial: S/ "+money(tot-promoCart().monto)+(pend?" + "+pend+" por cotizar":"")+(dl?" + envío":""),...(v("cnote")?["","Comentarios: "+v("cnote")]:[])].join("\n")}
 function msg(){$("addrbox").hidden=v("cdel")!=="Delivery";const s=$("send");
@@ -450,9 +451,9 @@ $("cartx").onclick=()=>{$("cartov").hidden=true};
 for(const o of [$("addov"),$("cartov")])o.addEventListener("click",e=>{if(e.target===o)o.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("addov").hidden=true;$("cartov").hidden=true}});
 /* anota el pedido en la pestaña "Pedidos Web" del mismo Excel (código EST-...) */
-function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"EST-"+l.id,name:x.label,q:l.q,col:colTxt(l),txt:l.txt}});
+function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"EST-"+l.id,name:x.label,q:l.q,col:colTxt(l),txt:l.txt,sub:x.sub}});
  const P=promoCart(),total=cart.reduce((a,l)=>a+(line(l).sub||0),0)-P.monto;
- fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:v("cdate"),note:"[Estrato]"+(P.n?"[Promo "+PROMO.pct+"% x"+P.n+"]":"")+" "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
+ fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),email:v("cmail"),dsc:P.monto,del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:v("cdate"),note:"[Estrato]"+(P.n?"[Promo "+PROMO.pct+"% x"+P.n+"]":"")+(v("cmail")?"[Correo "+v("cmail")+"]":"")+" "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
 function drawPromo(){const b=$("promo"),q=quedan();b.hidden=!q;if(q)b.innerHTML=`<b>Lanzamiento Estrato:</b> ${PROMO.pct}% de descuento en las primeras ${PROMO.cupos} lámparas<span class="q">${q===1?"queda 1":"quedan "+q}</span>`}
 function refresh(){drawPromo();for(const c of CATS)$("n-"+c.id).textContent=PRONTO(c.id)?"Próximamente":"Ver los "+DATA.filter(d=>d.cat===c.id).length+" modelos";
  $("tab-comederos").innerHTML="Comederos"+(PRONTO("comederos")?'<span class="soon">Pronto</span>':"");render();drawCart()}

@@ -53,3 +53,9 @@ Una tarea de GitHub (`.github/workflows/precios.yml`) lee el script de Google ca
 En `index.html`, `GA_ID="G-PSVQ3GQBHL"` envía las visitas y eventos directo a GA4 (no mide en localhost; vacío = nada).
 `GTM_ID` está vacío a propósito: si algún día usas Tag Manager (`GTM-W739K7KJ`), ponlo ahí pero **no** agregues dentro de GTM otra etiqueta de GA4 con el mismo `G-`, o cada visita se contaría dos veces.
 Eventos: `ver_coleccion`, `select_item`, `add_to_cart`, `view_cart`, `pedido_whatsapp` (con el total), `click_whatsapp`, `click_redes`. Nunca se envían nombre, celular ni dirección del cliente.
+
+## Correo de pedido
+En el carrito hay un campo **Correo (opcional)**. Si el cliente lo llena, al enviar el pedido le llega un correo con el código `EST-...`, los productos, colores y nombre, el total referencial, la entrega, cómo pagar y un botón de WhatsApp. El correo también queda en "Pedidos Web" dentro de la nota (`[Correo ...]`) y en el mensaje de WhatsApp.
+- Se envía desde `correo-pedido.gs` (pegarlo en el Apps Script; los pasos están al inicio del archivo). Solo actúa con pedidos `EST-` que traen correo, así que Figurama no cambia.
+- En `CORREO` (arriba del archivo) se cambian el remitente, el correo de respuesta, la copia para ti, el plazo y los medios de pago.
+- Un correo por pedido y como máximo `MAX_DIA` al día (Gmail gratuito permite unos 100 al día).
