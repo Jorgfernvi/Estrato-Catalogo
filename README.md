@@ -24,7 +24,17 @@ En la web (`index.html` y `fotos/`):
 Lo que no esté en el Excel aparece como "Precio a consultar" y se puede pedir igual.
 
 ## Próximamente
-En `index.html`, `PROXIMAMENTE=["comederos"]` muestra los comederos como "Próximamente" (sin precios ni pedidos) y la web abre en Lámparas. Para activarlos, cambia a `PROXIMAMENTE=[]`.
+En `index.html`, `PROXIMAMENTE=[]`: los comederos ya están a la venta y la web abre en Comederos. Para volver a ocultar una colección, pon su id en la lista (ej. `["comederos"]`).
+
+## Precios de respaldo y modelos ocultos
+- `PRECIOS_BASE`: precio que se muestra si el Excel no trae esa fila o si el script de Google no responde. Si el Excel trae precio, manda el del Excel.
+- `OCULTOS=["base","marea","brisa"]`: modelos que no se muestran aunque estén en el Excel.
+
+## Envío, plazo, Navidad, redes y opiniones
+- `ENVIO={lima:10,provincias:20,dias:5}`: costo de envío (null = "por cotizar") y días hábiles. Se ven en las tarjetas, en el carrito, en el total y en el mensaje de WhatsApp.
+- `NAVIDAD={activa:true,hasta:"2026-12-18"}`: aviso en la portada hasta esa fecha. Se apaga solo después.
+- `REDES`: links de Instagram y TikTok de la sección "Compra con confianza".
+- `OPINIONES`: opiniones reales de clientes, con foto opcional en `fotos/`. La sección aparece sola cuando hay al menos una.
 
 ## Promo de lanzamiento
 En `index.html`, `PROMO={activa:true,pct:15,cupos:5}`: 15% de descuento en las primeras 5 lámparas. La franja de arriba muestra cuántas quedan, las tarjetas muestran el precio con descuento y el descuento se aplica en el carrito, en el mensaje de WhatsApp y en "Pedidos Web" (nota `[Promo 15% xN]`).
