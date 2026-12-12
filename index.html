@@ -99,6 +99,8 @@ footer a{color:var(--crema)}
 .panel input,.panel textarea,.panel select{width:100%}
 .pimg{height:170px;display:flex;justify-content:center;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2));border-radius:14px;padding:10px}
 .pimg img{max-height:100%;max-width:100%;object-fit:contain}
+.capas{position:relative;width:100%;height:100%;aspect-ratio:1/1;max-height:100%}.capas img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:none;transition:opacity .2s}
+.pimg.pimg:has(.capas:not([hidden])){height:260px;padding:10px;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2))}.pimg .capas{width:auto}
 /* fotos propias (EST-xxx): completas, sin recorte, sobre fondo cacao */
 .art:has(img.full){padding:0;background:#2c2018}.art img.full{filter:none}
 .pimg:has(img.full){padding:0;background:#2c2018;height:230px}.pimg img.full{border-radius:14px}
@@ -234,7 +236,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
 </div></section>
 <button class="cartbtn" id="cartbtn" type="button" hidden>Ver pedido <b id="cartn">0</b></button>
 <div class="ov" id="addov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="addt">
- <div class="pimg"><img id="addimg" alt="" onload="imgOk(this)" onerror="imgErr(this)"></div>
+ <div class="pimg"><img id="addimg" alt="" onload="imgOk(this)" onerror="imgErr(this)"><div class="capas" id="addcapas" hidden></div></div>
  <h2 id="addt" style="margin-top:12px"></h2><p class="sub" id="adds"></p>
  <div id="sizebox"><span class="lb" id="sizel">Talla</span><div class="opts" id="sizes"></div><div class="hint" id="sizehint"></div></div>
  <span class="lb" id="c1l">Color</span><div class="sw" id="sw1"></div><div class="swl" id="sw1l">Elige un color</div>
@@ -261,6 +263,10 @@ body:has(.ov:not([hidden])) .wafix{display:none}
 <footer class="band"><div class="wrap"><span>Estrato · Objetos en capas · Lima, Perú</span><span id="upd"></span></div></footer>
 <script>
 /* foto sin fondo transparente (foto real, no recorte) = se muestra completa sobre fondo cacao */
+const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g,"-");
+function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||top||C.def[1],L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".webp");
+ return `<div class="capas" role="img" aria-label="${esc("Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}><img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
+function drawCapas(){const on=!!(cur&&CAPAS[cur.id]);$("addcapas").hidden=!on;$("addimg").hidden=on;if(on)$("addimg").removeAttribute("src");if(on)$("addcapas").outerHTML=capasHTML(cur.id,c1,c2,false).replace('<div class="capas"','<div class="capas" id="addcapas"')}
 function imgOk(el){try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(el,0,0,1,1,0,0,1,1);el.classList.toggle("full",x.getImageData(0,0,1,1).data[3]===255)}catch(e){}}
 function imgErr(el){const fb=el.dataset.fb;if(fb&&!el.src.endsWith(fb)){el.classList.remove("full");el.src=fb}else{el.onerror=null;el.src="icono.png"}}
 /* ===================== CONFIGURACIÓN DE ESTRATO ===================== */
@@ -298,11 +304,14 @@ const PRONTO=id=>PROXIMAMENTE.includes(id);
    extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
    pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
 const FILTRO={extra:45,pack:3,packPrecio:229};
-const SKU_MAP={"EST-014":"cambia","EST-015":"filtro"};
+const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-037":"acrux:18 cm","EST-036":"acrux:20 cm"};
+/* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
+   Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
+const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"]}};
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
 const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila-M":99,"pila-L":129,
- "horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
+ "acrux-18 cm":126.5,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
 /* Modelos que no se muestran aunque estén en el Excel (salen después del lanzamiento) */
 const OCULTOS=["base","marea","brisa"];
 /* ENVÍO Y PLAZO: se muestran en las tarjetas, en el carrito y en el mensaje de WhatsApp.
@@ -322,6 +331,7 @@ const CATS=[
  {id:"comederos",name:"Comederos",title:"Comer a la altura,",acc:"con su nombre.",
   perks:[["Postura natural","El plato llega a la altura de su pecho."],["Plato que sale","Acero inoxidable que se lava aparte."],["Base firme","No se arrastra por el piso."],["Su nombre","Hasta 10 letras, en relieve."]],intro:"Plato de acero inoxidable que sale y se lava aparte, base firme y el nombre de tu mascota en relieve. Incluye plato y nombre grabado.",
   items:[
+  ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["18 cm","plato grande"],["20 cm","plato grande"]],{nuevo:true}],
   ["cumbre","Cumbre","Silueta alta con asas laterales y base estriada en otro tono. Fácil de levantar y de limpiar.",S3],
   ["pila","Pila","Tres anillos redondeados apilados. Suave a la vista, firme en el piso.",S3],
   /* después del lanzamiento: ["base","Base","Aro claro con el nombre y base estriada oscura. Sobrio para cualquier piso.",S3], */
@@ -388,10 +398,10 @@ function applyPrices(items){
  const loose=[];
  for(const it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim())||typeof it.price!=="number")continue;
   const SK=String(it.sku).trim().toUpperCase();
-  if(SKU_MAP[SK]){const d=byId(SKU_MAP[SK]);d.sizes[0].price=it.price;d.sizes[0].sku=SK;d.photo="fotos/"+SK+".webp";
+  if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=mk?d.sizes.find(x=>x.k===mk):d.sizes[0];if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
    if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);continue}
   const P=parseName(it.name);if(OCULTOS.includes(norm(P.w[0]||"")))continue;const d=byId(norm(P.w[0]||""));
-  if(!d){if(P.kind)addNew(it,P);continue}
+  if(!d){if(P.kind&&P.w.length)addNew(it,P);continue} /* fila sin nombre de modelo (ej. "Comedero 2 piezas"): no se muestra */
   const t=(P.w[1]||"").toUpperCase(),s=d.sizes.find(z=>z.k===t)||(d.sizes.length===1&&!["S","M","L"].includes(t)?d.sizes[0]:null);
   if(!s){loose.push([d,it]);continue}
   s.price=it.price;s.sku=it.sku;s.days=it.days||0;
@@ -413,7 +423,7 @@ const promoD=d=>d.cat==="lamparas"&&!d.acc&&promoOn();
 function deal(d){if(d.id!=="cambia")return"";const k=d.sizes[1],f=byId("filtro").sizes[0].price;if(k.price==null)return"";
  return `<p class="deal"><b>Pack 3 colores: S/ ${money(k.price)}</b>${k.was?` <s>S/ ${money(k.was)}</s>`:""}<br>o agrega filtros extra a S/ ${money(FILTRO.extra)}${f!=null&&f>FILTRO.extra?` (sueltos S/ ${money(f)})`:""}</p>`}
 function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO(d.cat);
- return `<article class="card"><div class="art"><img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy"></div>
+ return `<article class="card"><div class="art">${CAPAS[d.id]?capasHTML(d.id):`<img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy">`}</div>
  <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">${ENVIO.dias?"Listo en "+ENVIO.dias+" días":"Hecho a pedido"}</span>`}</div>
  ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
@@ -446,16 +456,18 @@ function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
   $("adds").textContent="S/ "+money(b-ds)+(ds?" con "+PROMO.pct+"% de lanzamiento en la lámpara (antes S/ "+money(b)+")":"")+(s.was?" · por separado S/ "+money(s.was+x*FILTRO.extra):"")+(x?" · incluye "+x+(x===1?" filtro extra":" filtros extra"):"")+" · "+plazo();return}
  $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):PQ())+" · "+plazo()}
 function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat}]});qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
- const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
+ const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";if(!CAPAS[cur.id])$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
  $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":"Color de la base";$("c2box").hidden=!!cur.acc;$("namebox").hidden=!com;
  $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";if(cur.id==="cambia")drawFil();$("sw2l").textContent=com?"Un solo tono":"Elige un color";
- $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";$("addov").hidden=false;$("addx").focus()}
+ $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";drawCapas();
+ if(CAPAS[cur.id]){$("c1l").textContent="Color de la pieza de arriba (con su nombre)";$("c2l").textContent="Color de la base (opcional)";$("sw2l").textContent="Mismo color que arriba"}
+ $("addov").hidden=false;$("addx").focus()}
 $("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.dataset.k;drawSizes();if(cur.id==="cambia")drawFil();sub();$("adderr").textContent=""});
 $("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(cur.id==="cambia"){const n=b.dataset.n;fil=fil.includes(n)?fil.filter(x=>x!==n):fil.concat(n);drawFil();sub();$("adderr").textContent="";return}
- c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent=""});
-$("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent=""});
+ c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent="";drawCapas()});
+$("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(CAPAS[cur.id]?"Mismo color que arriba":cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent="";drawCapas()});
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
@@ -467,7 +479,7 @@ $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.t
 $("col").addEventListener("click",e=>{const b=e.target.closest(".add");if(b)openAdd(b.dataset.id)});
 /* ---------- pedido ---------- */
 const lx=l=>Math.max(0,(l.f||[]).length-nInc(byId(l.id),l.size));
-const colTxt=l=>l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
+const colTxt=l=>CAPAS[l.id]?"Arriba: "+l.c1+" · Base: "+(l.c2||l.c1):l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
 const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:d.pre+d.name+(d.sizes.length>1?(d.cat==="comederos"?" talla ":d.id==="cambia"?" · ":" ")+l.size:""),sub:s&&s.price!=null?(s.price+lx(l)*FILTRO.extra)*l.q:null}};
 const plazo=()=>ENVIO.dias?"listo en "+ENVIO.dias+" días hábiles":"hecho a pedido";
 const isDel=()=>v("cdel")!=="Recojo";
