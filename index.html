@@ -264,7 +264,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
 <script>
 /* foto sin fondo transparente (foto real, no recorte) = se muestra completa sobre fondo cacao */
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g,"-");
-function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||top||C.def[1],L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".png");
+function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||top||C.def[1],L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".webp");
  return `<div class="capas" role="img" aria-label="${esc("Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}><img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
 function drawCapas(){const on=!!(cur&&CAPAS[cur.id]);$("addcapas").hidden=!on;$("addimg").hidden=on;if(on)$("addimg").removeAttribute("src");if(on)$("addcapas").outerHTML=capasHTML(cur.id,c1,c2,false).replace('<div class="capas"','<div class="capas" id="addcapas"')}
 function imgOk(el){try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(el,0,0,1,1,0,0,1,1);el.classList.toggle("full",x.getImageData(0,0,1,1).data[3]===255)}catch(e){}}
@@ -306,7 +306,7 @@ const PRONTO=id=>PROXIMAMENTE.includes(id);
 const FILTRO={extra:45,pack:3,packPrecio:229};
 const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-037":"acrux:18 cm","EST-036":"acrux:20 cm"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
-   Archivos en fotos/<carpeta>/: sombra.png, base-<color>.png, arriba-<color>.png, plato.png */
+   Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
 const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"]}};
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
