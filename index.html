@@ -401,7 +401,7 @@ function applyPrices(items){
   if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=mk?d.sizes.find(x=>x.k===mk):d.sizes[0];if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
    if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);continue}
   const P=parseName(it.name);if(OCULTOS.includes(norm(P.w[0]||"")))continue;const d=byId(norm(P.w[0]||""));
-  if(!d){if(P.kind)addNew(it,P);continue}
+  if(!d){if(P.kind&&P.w.length)addNew(it,P);continue} /* fila sin nombre de modelo (ej. "Comedero 2 piezas"): no se muestra */
   const t=(P.w[1]||"").toUpperCase(),s=d.sizes.find(z=>z.k===t)||(d.sizes.length===1&&!["S","M","L"].includes(t)?d.sizes[0]:null);
   if(!s){loose.push([d,it]);continue}
   s.price=it.price;s.sku=it.sku;s.days=it.days||0;
