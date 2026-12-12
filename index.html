@@ -314,6 +314,9 @@ const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila
  "acrux-18 cm":126.5,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
 /* Modelos que no se muestran aunque estén en el Excel (salen después del lanzamiento) */
 const OCULTOS=["base","marea","brisa"];
+/* Si tiene modelos, solo esos se muestran en Comederos (vacío = todos). */
+const SOLO_COMEDEROS=["acrux"];
+const visible=d=>d.cat!=="comederos"||!SOLO_COMEDEROS.length||SOLO_COMEDEROS.includes(d.id);
 /* ENVÍO Y PLAZO: se muestran en las tarjetas, en el carrito y en el mensaje de WhatsApp.
    lima / provincias: costo en soles (null = "por cotizar"). dias: días hábiles desde el pago. */
 const ENVIO={lima:10,provincias:20,dias:5};
@@ -427,10 +430,10 @@ function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO(d.cat);
  <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">${ENVIO.dias?"Listo en "+ENVIO.dias+" días":"Hecho a pedido"}</span>`}</div>
  ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
-function extra(c){return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
+function extra(c){if(c.id==="comederos"&&SOLO_COMEDEROS.length)return"";return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
  :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. La Espiral viene en dos tamaños para combinar.</p></div>`}
-function render(){const c=CATS.find(x=>x.id===cat),o=CATS.find(x=>x.id!==cat),l=DATA.filter(d=>d.cat===c.id);
+function render(){const c=CATS.find(x=>x.id===cat),o=CATS.find(x=>x.id!==cat),l=DATA.filter(d=>d.cat===c.id&&visible(d));
  $("col").innerHTML=`<section class="band colhead ${c.id[0]}" id="${c.id}"><div class="wrap"><h2>${esc(c.title)} <span class="s">${esc(c.acc)}</span>${PRONTO(c.id)?' <span class="soon">Próximamente</span>':""}</h2><p class="in">${PRONTO(c.id)?"Muy pronto podrás pedirlos aquí. Mientras tanto, conoce los modelos o escríbenos por WhatsApp. ":""}${esc(c.intro)}</p>
   <div class="perks">${c.perks.map(([t,x])=>`<div><b>${t}</b><span>${x}</span></div>`).join("")}</div></div></section>
   <section class="band"><div class="wrap"><div class="grid">${l.map(card).join("")}</div>${extra(c)}
@@ -525,7 +528,7 @@ function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);
  const P=promoCart(),total=cart.reduce((a,l)=>a+(line(l).sub||0),0)-P.monto;
  fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:v("cdate"),note:"[Estrato]"+(P.n?"[Promo "+PROMO.pct+"% x"+P.n+"]":"")+" "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
 function drawPromo(){const b=$("promo"),q=quedan();b.hidden=!q;if(q)b.innerHTML=`<b>Lanzamiento Estrato:</b> ${PROMO.pct}% de descuento en las primeras ${PROMO.cupos} lámparas<span class="q">${q===1?"queda 1":"quedan "+q}</span>`}
-function refresh(){drawPromo();for(const c of CATS)$("n-"+c.id).textContent=PRONTO(c.id)?"Próximamente":"Ver los "+DATA.filter(d=>d.cat===c.id).length+" modelos";
+function refresh(){drawPromo();for(const c of CATS)$("n-"+c.id).textContent=PRONTO(c.id)?"Próximamente":(n=>n===1?"Ver el modelo":"Ver los "+n+" modelos")(DATA.filter(d=>d.cat===c.id&&visible(d)).length);
  $("tab-comederos").innerHTML="Comederos"+(PRONTO("comederos")?'<span class="soon">Pronto</span>':"");render();drawCart()}
 /* textos que salen de la configuración */
 {const f=n=>n==null?"por cotizar":"S/ "+money(n);
