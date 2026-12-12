@@ -63,3 +63,12 @@ Una tarea de GitHub (`.github/workflows/precios.yml`) lee el script de Google ca
 En `index.html`, `GA_ID="G-PSVQ3GQBHL"` envía las visitas y eventos directo a GA4 (no mide en localhost; vacío = nada).
 `GTM_ID` está vacío a propósito: si algún día usas Tag Manager (`GTM-W739K7KJ`), ponlo ahí pero **no** agregues dentro de GTM otra etiqueta de GA4 con el mismo `G-`, o cada visita se contaría dos veces.
 Eventos: `ver_coleccion`, `select_item`, `add_to_cart`, `view_cart`, `pedido_whatsapp` (con el total), `click_whatsapp`, `click_redes`. Nunca se envían nombre, celular ni dirección del cliente.
+
+## Pagos con tarjeta (Mercado Pago Checkout Pro)
+El botón azul del carrito lleva al cliente a la página de pago de Mercado Pago (tarjetas de crédito y débito). Al volver, la web le muestra si el pago salió y vacía el carrito.
+- El **Access Token** vive solo en el Apps Script (Propiedades del script → `MP_TOKEN`). Nunca va en la web ni en el repo.
+- Instalación del lado de Google: sigue los 4 pasos de `script-mercadopago.gs`.
+- Luego cambia `const MP_ON=false;` a `true` en `index.html` para mostrar el botón.
+- El botón solo aparece si todas las piezas tienen precio y el envío tiene costo (o es recojo).
+- Cada pago queda en la hoja **Pagos MP** (monto, lo que recibes tras la comisión, email del cliente) y el pedido pasa a "pagado" en **Pedidos Web**.
+- El script rechaza totales por debajo de los precios del Excel menos 15%, solo para las piezas que tienen SKU en el Excel. Antes de imprimir, compara el monto en **Pagos MP** con el pedido.

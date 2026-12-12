@@ -121,6 +121,10 @@ footer a{color:var(--crema)}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--tinta)}
 .solid{background:var(--cacao);color:var(--crema);border:0}
 .wsp{background:#1fa855;color:#fff;border:0}
+.mp{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin-top:16px;border-radius:999px;border:0;background:#009ee3;color:#fff;font:600 16px Outfit,sans-serif;cursor:pointer}
+.mp[disabled]{opacity:.6;cursor:wait}
+.mpnote{font-size:13px;color:var(--gris,#6b5c50);text-align:center;margin-top:6px}
+.paid{background:#e7f6ec;border:1px solid #9fd5b0;color:#1d4d2c;padding:12px 16px;border-radius:14px;margin:12px auto;max-width:1100px;font-size:15px}
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .li small{color:var(--mute);font-size:13px;grid-column:1}
 .li .rm{grid-column:2;grid-row:1/3;align-self:center;border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;text-decoration:underline;min-height:44px}
@@ -258,6 +262,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
  <label for="cdate">Fecha en que lo necesitas (opcional)</label><input id="cdate" type="date">
  <label for="cnote">Comentarios (opcional)</label><textarea id="cnote" maxlength="300" placeholder="Algún detalle extra, por ejemplo una medida especial"></textarea>
  <div class="err" id="carterr"></div>
+ <div id="mpbox" hidden><button class="mp" type="button" id="paymp">Pagar con tarjeta · Mercado Pago</button><div class="mpnote">Visa, Mastercard, Amex y más. Pago seguro en la página de Mercado Pago.</div></div>
  <div class="acts"><button class="ghost" type="button" id="cartx">Seguir viendo</button><a class="wsp" id="send" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
 </div></div>
 <footer class="band"><div class="wrap"><span>Estrato · Objetos en capas · Lima, Perú</span><span id="upd"></span></div></footer>
@@ -281,6 +286,8 @@ if(!/localhost|127\.0\.0\.1|^$/.test(location.hostname)){
  if(GTM_ID){dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});add("https://www.googletagmanager.com/gtm.js?id="+GTM_ID)}}
 function track(ev,p){try{gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}catch(e){}}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
+/* Pagos con tarjeta: true cuando el Apps Script ya tiene el token de Mercado Pago (ver README) */
+const MP_ON=false;
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
 /*
   PRECIOS: salen del Excel. La web solo toma las filas cuyo código empieza con
@@ -496,7 +503,7 @@ function drawCart(){const n=cart.reduce((a,l)=>a+l.q,0);$("cartn").textContent=n
   return `<div class="li"><span><b>${l.q} × ${esc(x.label)}</b> · ${x.sub!=null?"S/ "+money(x.sub):"precio a consultar"}</span><button class="rm" type="button" data-i="${i}">Quitar</button><small>${esc([colTxt(l),l.txt&&"Nombre: "+l.txt].filter(Boolean).join(" · "))}</small></div>`}).join("")||'<p class="sub">Tu pedido está vacío.</p>';
  const P=promoCart();if(P.n)$("lines").insertAdjacentHTML("beforeend",`<div class="li dsc"><span>Lanzamiento −${PROMO.pct}% en ${P.n} ${P.n===1?"lámpara":"lámparas"} · −S/ ${money(P.monto)}</span></div>`);
  const e=cart.length?envio():0;$("shipline").hidden=!cart.length;$("shipl").textContent=envTxt().split(": ")[0];$("shipv").textContent=v("cdel")==="Recojo"?"Gratis":e==null?"Por cotizar":"S/ "+money(e);
- $("ctot").textContent="S/ "+money(tot-P.monto+(e||0));$("cartsub").textContent="Revísalo y envíalo por WhatsApp. Te respondemos con los datos para pagar"+(cartDias()?" y queda "+plazo(cartDias())+".":".");$("totnote").textContent=[pend?"Más "+pend+(pend===1?" pieza":" piezas")+" con precio por confirmar.":"",P.n?"El descuento se confirma al pagar, mientras queden cupos.":""].filter(Boolean).join(" ");msg()}
+ $("ctot").textContent="S/ "+money(tot-P.monto+(e||0));$("mpbox").hidden=!(MP_ON&&API&&cart.length&&!pend&&e!=null&&tot>0);$("cartsub").textContent=(MP_ON&&!$("mpbox").hidden?"Paga con tarjeta aquí mismo o envíalo por WhatsApp y te respondemos con los datos para pagar":"Revísalo y envíalo por WhatsApp. Te respondemos con los datos para pagar")+""+(cartDias()?" y queda "+plazo(cartDias())+".":".");$("totnote").textContent=[pend?"Más "+pend+(pend===1?" pieza":" piezas")+" con precio por confirmar.":"",P.n?"El descuento se confirma al pagar, mientras queden cupos.":""].filter(Boolean).join(" ");msg()}
 const F=["cname","cphone","cdel","caddr","cdist","cref","cdate","cnote"];
 try{const s=JSON.parse(localStorage.getItem("estrato-cli")||"{}");for(const k of F)if(s[k])$(k).value=s[k]}catch(e){}
 if(!$("cdel").value)$("cdel").value="Lima";
@@ -519,6 +526,21 @@ $("send").tabIndex=0;$("send").setAttribute("role","button");
 $("send").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!$("send").href){e.preventDefault();$("carterr").textContent=check()}});
 for(const k of F)$(k).addEventListener(k==="cdel"||k==="cdate"?"change":"input",()=>{$("carterr").textContent="";if(k==="cdel")drawCart();else msg()});
 $("lines").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;cart.splice(+b.dataset.i,1);save();drawCart();if(!cart.length)$("cartov").hidden=true});
+/* pago con tarjeta (Mercado Pago Checkout Pro): el Apps Script crea el cobro con el token, que nunca está en la web */
+$("paymp").addEventListener("click",async()=>{const m=check();$("carterr").textContent=m;if(m)return;const b=$("paymp");b.disabled=true;b.textContent="Abriendo Mercado Pago…";
+ const P=promoCart(),sub=cart.reduce((a,l)=>a+(line(l).sub||0),0),total=sub-P.monto+(envio()||0);
+ track("pago_tarjeta",{value:total,piezas:cart.reduce((a,l)=>a+l.q,0),entrega:v("cdel")});logOrder();
+ try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"pagar",code,total,envio:envio()||0,descuento:P.monto,
+   items:cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"",q:l.q,name:x.label}})})});const j=await r.json();
+  if(!j.url)throw new Error(j.error||"sin enlace");try{localStorage.setItem("estrato-pago",code)}catch(e){}location.href=j.url}
+ catch(err){b.disabled=false;b.textContent="Pagar con tarjeta · Mercado Pago";$("carterr").textContent="No pudimos abrir Mercado Pago. Intenta de nuevo o envía tu pedido por WhatsApp."}});
+(function(){const q=new URLSearchParams(location.search),st=q.get("pago");if(!st)return;const id=q.get("payment_id")||q.get("collection_id"),ref=q.get("external_reference")||"";
+ if(id&&API)fetch(API+"?mp_pago="+encodeURIComponent(id)).catch(()=>{});
+ const ok=st==="ok"&&(q.get("status")||q.get("collection_status"))==="approved",pen=st==="pendiente"||q.get("status")==="pending"||q.get("status")==="in_process";
+ if(ok){cart.length=0;save();drawCart();track("purchase",{transaction_id:ref})}
+ const d=document.createElement("div");d.className="paid";d.setAttribute("role","status");
+ d.textContent=ok?"¡Pago recibido! Tu pedido "+ref+" ya está confirmado. Te escribimos por WhatsApp para coordinar la entrega.":pen?"Tu pago "+ref+" está en revisión. Apenas Mercado Pago lo apruebe, te escribimos por WhatsApp.":"El pago no se completó. Tu pedido sigue guardado: puedes intentar de nuevo o enviarlo por WhatsApp.";
+ document.body.insertBefore(d,document.body.firstElementChild.nextSibling);history.replaceState(null,"",location.pathname)})();
 /* clics a WhatsApp (fuera del pedido) y a redes */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||a.id==="send")return;const h=a.href;
  if(/wa\.me|whatsapp/.test(h))track("click_whatsapp",{lugar:a.id||a.className||"link"});else if(/instagram\.com|tiktok\.com/.test(h))track("click_redes",{red:/tiktok/.test(h)?"tiktok":"instagram"})});
