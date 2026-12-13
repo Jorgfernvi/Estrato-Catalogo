@@ -397,12 +397,14 @@ function addNew(it,P){const sku=String(it.sku).trim().toUpperCase(),c=CATS.find(
  DATA.push({id:"x-"+sku.toLowerCase(),dyn:true,pre:P.kind==="comederos"?"Comedero ":"Lámpara ",img:"fotos/"+sku+".webp",name,
   desc:note||(P.kind==="lamparas"?"Pantalla impresa en capas, con foco LED cálido.":"Comedero impreso en capas, con plato de acero y nombre grabado."),
   cat:P.kind,catName:c.name,ord:100+DATA.length,sizes:[size]})}
+/* Precios del Excel redondeados al múltiplo de 5 más cercano (119 → 120, 126.5 → 125) */
+const R5=p=>Math.round(p/5)*5;
 function applyPrices(items){
  for(let i=DATA.length-1;i>=0;i--)if(DATA[i].dyn)DATA.splice(i,1);
  for(const d of DATA){d.desc=d.desc0;d.photo=null;for(const s of d.sizes){s.price=PRECIOS_BASE[d.id+"-"+s.k]??null;s.was=null;s.sku="";s.days=0;if(s.d0==null)s.d0=s.d;s.d=s.d0}}
  const loose=[];
- for(const it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim())||typeof it.price!=="number")continue;
-  const SK=String(it.sku).trim().toUpperCase();
+ for(let it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim())||typeof it.price!=="number")continue;
+  it={...it,price:R5(it.price)};const SK=String(it.sku).trim().toUpperCase();
   if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=d&&(mk?d.sizes.find(x=>x.k===mk):d.sizes[0]);if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
    if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);continue}
   const P=parseName(it.name);if(OCULTOS.includes(norm(P.w[0]||"")))continue;const d=byId(norm(P.w[0]||""));
