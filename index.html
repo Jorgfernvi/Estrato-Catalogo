@@ -304,7 +304,7 @@ const PRONTO=id=>PROXIMAMENTE.includes(id);
    extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
    pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
 const FILTRO={extra:45,pack:3,packPrecio:229};
-const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm"};
+const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-037":"oculto","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
    Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
 const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"]}};
@@ -403,7 +403,7 @@ function applyPrices(items){
  const loose=[];
  for(const it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim())||typeof it.price!=="number")continue;
   const SK=String(it.sku).trim().toUpperCase();
-  if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=mk?d.sizes.find(x=>x.k===mk):d.sizes[0];if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
+  if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=d&&(mk?d.sizes.find(x=>x.k===mk):d.sizes[0]);if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
    if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);continue}
   const P=parseName(it.name);if(OCULTOS.includes(norm(P.w[0]||"")))continue;const d=byId(norm(P.w[0]||""));
   if(!d){if(P.kind&&P.w.length)addNew(it,P);continue} /* fila sin nombre de modelo (ej. "Comedero 2 piezas"): no se muestra */
