@@ -356,7 +356,7 @@
       "days": 3,
       "name": "Acrux 20cm (Plato Grande)",
       "note": "",
-      "price": 148,
+      "price": 135,
       "sku": "EST-036",
       "stock": 0
     },
@@ -369,10 +369,30 @@
       "price": 126.5,
       "sku": "EST-037",
       "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Acrux 15cm (Plato Grande)",
+      "note": "",
+      "price": 119,
+      "sku": "EST-038",
+      "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Acrux 10 cm (Plato Grande)",
+      "note": "",
+      "price": 98,
+      "sku": "EST-039",
+      "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "12/12/2026 02:58"
+  "updated": "13/12/2026 11:47"
 }
