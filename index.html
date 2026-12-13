@@ -205,7 +205,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
   <p class="lead">Comederos elevados con el nombre de tu mascota en relieve, y lámparas de luz cálida para el resto de la casa. Impresos capa por capa en Lima, en el color que elijas.</p>
   <div class="xmas" id="xmas" hidden></div>
   <div class="doors">
-    <a class="door dc" href="#comederos" data-c="comederos"><div><small>Para tu mascota</small><h2>Comederos</h2><p>Comer a la altura, con su nombre en relieve. Nuevo Acrux, en 18 y 20 cm.</p><span class="go" id="n-comederos">Ver los 7 modelos</span></div><img src="fotos/acrux.webp" alt="Comedero Acrux verde oscuro con base arena y el nombre Luna"></a>
+    <a class="door dc" href="#comederos" data-c="comederos"><div><small>Para tu mascota</small><h2>Comederos</h2><p>Comer a la altura, con su nombre en relieve. Nuevo Acrux, en 3 alturas: 10, 15 y 20 cm.</p><span class="go" id="n-comederos">Ver los 7 modelos</span></div><img src="fotos/acrux.webp" alt="Comedero Acrux verde oscuro con base arena y el nombre Luna"></a>
     <a class="door dl" href="#lamparas" data-c="lamparas"><div><small>Para tu espacio</small><h2>Lámparas</h2><p>Luz cálida y textura que se dibuja en tu pared. Incluyen foco LED.</p><span class="go" id="n-lamparas">Ver los 11 modelos</span></div><img class="ph" src="fotos/EST-002.webp" alt="Lámpara Cilíndrica encendida en una sala"></a>
   </div>
 </div></section>
@@ -304,14 +304,14 @@ const PRONTO=id=>PROXIMAMENTE.includes(id);
    extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
    pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
 const FILTRO={extra:45,pack:3,packPrecio:229};
-const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-037":"acrux:18 cm","EST-036":"acrux:20 cm"};
+const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-037":"oculto","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
    Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
 const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"]}};
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
 const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila-M":99,"pila-L":129,
- "acrux-18 cm":126.5,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
+ "acrux-10 cm":98,"acrux-15 cm":119,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
 /* Modelos que no se muestran aunque estén en el Excel (salen después del lanzamiento) */
 const OCULTOS=["base","marea","brisa"];
 /* Si tiene modelos, solo esos se muestran en Comederos (vacío = todos). */
@@ -336,7 +336,7 @@ const CATS=[
  {id:"comederos",name:"Comederos",title:"Comer a la altura,",acc:"con su nombre.",
   perks:[["Postura natural","El plato llega a la altura de su pecho."],["Plato que sale","Acero inoxidable que se lava aparte."],["Base firme","No se arrastra por el piso."],["Su nombre","Hasta 10 letras, en relieve."]],intro:"Plato de acero inoxidable que sale y se lava aparte, base firme y el nombre de tu mascota en relieve. Incluye plato y nombre grabado.",
   items:[
-  ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["18 cm","plato grande"],["20 cm","plato grande"]],{nuevo:true}],
+  ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["10 cm","gatos y perros pequeños"],["15 cm","perros medianos"],["20 cm","perros grandes"]],{nuevo:true}],
   ["cumbre","Cumbre","Silueta alta con asas laterales y base estriada en otro tono. Fácil de levantar y de limpiar.",S3],
   ["pila","Pila","Tres anillos redondeados apilados. Suave a la vista, firme en el piso.",S3],
   /* después del lanzamiento: ["base","Base","Aro claro con el nombre y base estriada oscura. Sobrio para cualquier piso.",S3], */
@@ -403,7 +403,7 @@ function applyPrices(items){
  const loose=[];
  for(const it of items||[]){if(!/^EST-/i.test(String(it.sku||"").trim())||typeof it.price!=="number")continue;
   const SK=String(it.sku).trim().toUpperCase();
-  if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=mk?d.sizes.find(x=>x.k===mk):d.sizes[0];if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
+  if(SKU_MAP[SK]){const [mid,mk]=SKU_MAP[SK].split(":"),d=byId(mid),z=d&&(mk?d.sizes.find(x=>x.k===mk):d.sizes[0]);if(!z)continue;z.price=it.price;z.sku=SK;z.days=it.days||0;if(!CAPAS[mid])d.photo="fotos/"+SK+".webp";
    if(String(it.note||"").trim())d.desc=String(it.note).trim().slice(0,160);continue}
   const P=parseName(it.name);if(OCULTOS.includes(norm(P.w[0]||"")))continue;const d=byId(norm(P.w[0]||""));
   if(!d){if(P.kind&&P.w.length)addNew(it,P);continue} /* fila sin nombre de modelo (ej. "Comedero 2 piezas"): no se muestra */
@@ -462,7 +462,7 @@ function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
  $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):PQ())+" · "+plazo(diasD(cur,size))}
 function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat}]});qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";if(!CAPAS[cur.id])$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
- $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
+ $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=CAPAS[cur.id]?"La medida es la altura aproximada del plato desde el piso. Mide a tu mascota parada desde el piso hasta su pecho y elige la más cercana por debajo.":com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
  $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":"Color de la base";$("c2box").hidden=!!cur.acc;$("namebox").hidden=!com;
  $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";if(cur.id==="cambia")drawFil();$("sw2l").textContent=com?"Un solo tono":"Elige un color";
  $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";drawCapas();
