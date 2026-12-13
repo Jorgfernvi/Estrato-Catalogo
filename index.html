@@ -205,7 +205,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
   <p class="lead">Comederos elevados con el nombre de tu mascota en relieve, y lámparas de luz cálida para el resto de la casa. Impresos capa por capa en Lima, en el color que elijas.</p>
   <div class="xmas" id="xmas" hidden></div>
   <div class="doors">
-    <a class="door dc" href="#comederos" data-c="comederos"><div><small>Para tu mascota</small><h2>Comederos</h2><p>Comer a la altura, con su nombre en relieve. Nuevo Acrux, en 4 alturas de 10 a 20 cm.</p><span class="go" id="n-comederos">Ver los 7 modelos</span></div><img src="fotos/acrux.webp" alt="Comedero Acrux verde oscuro con base arena y el nombre Luna"></a>
+    <a class="door dc" href="#comederos" data-c="comederos"><div><small>Para tu mascota</small><h2>Comederos</h2><p>Comer a la altura, con su nombre en relieve. Nuevo Acrux, en 3 alturas: 10, 15 y 20 cm.</p><span class="go" id="n-comederos">Ver los 7 modelos</span></div><img src="fotos/acrux.webp" alt="Comedero Acrux verde oscuro con base arena y el nombre Luna"></a>
     <a class="door dl" href="#lamparas" data-c="lamparas"><div><small>Para tu espacio</small><h2>Lámparas</h2><p>Luz cálida y textura que se dibuja en tu pared. Incluyen foco LED.</p><span class="go" id="n-lamparas">Ver los 11 modelos</span></div><img class="ph" src="fotos/EST-002.webp" alt="Lámpara Cilíndrica encendida en una sala"></a>
   </div>
 </div></section>
@@ -304,14 +304,14 @@ const PRONTO=id=>PROXIMAMENTE.includes(id);
    extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
    pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
 const FILTRO={extra:45,pack:3,packPrecio:229};
-const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-038":"acrux:15 cm","EST-037":"acrux:18 cm","EST-036":"acrux:20 cm"};
+const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
    Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
 const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"]}};
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
 const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila-M":99,"pila-L":129,
- "acrux-10 cm":98,"acrux-15 cm":119,"acrux-18 cm":126.5,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
+ "acrux-10 cm":98,"acrux-15 cm":119,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
 /* Modelos que no se muestran aunque estén en el Excel (salen después del lanzamiento) */
 const OCULTOS=["base","marea","brisa"];
 /* Si tiene modelos, solo esos se muestran en Comederos (vacío = todos). */
@@ -336,7 +336,7 @@ const CATS=[
  {id:"comederos",name:"Comederos",title:"Comer a la altura,",acc:"con su nombre.",
   perks:[["Postura natural","El plato llega a la altura de su pecho."],["Plato que sale","Acero inoxidable que se lava aparte."],["Base firme","No se arrastra por el piso."],["Su nombre","Hasta 10 letras, en relieve."]],intro:"Plato de acero inoxidable que sale y se lava aparte, base firme y el nombre de tu mascota en relieve. Incluye plato y nombre grabado.",
   items:[
-  ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["10 cm","gatos y perros pequeños"],["15 cm","perros medianos"],["18 cm","perros medianos a grandes"],["20 cm","perros grandes"]],{nuevo:true}],
+  ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["10 cm","gatos y perros pequeños"],["15 cm","perros medianos"],["20 cm","perros grandes"]],{nuevo:true}],
   ["cumbre","Cumbre","Silueta alta con asas laterales y base estriada en otro tono. Fácil de levantar y de limpiar.",S3],
   ["pila","Pila","Tres anillos redondeados apilados. Suave a la vista, firme en el piso.",S3],
   /* después del lanzamiento: ["base","Base","Aro claro con el nombre y base estriada oscura. Sobrio para cualquier piso.",S3], */
