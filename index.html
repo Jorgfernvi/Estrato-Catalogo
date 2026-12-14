@@ -137,6 +137,13 @@ footer a:hover{text-decoration:underline}
 .wsp{background:#1fa855;color:#fff;border:0}
 .mp{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin-top:16px;border-radius:999px;border:0;background:#009ee3;color:#fff;font:600 16px Outfit,sans-serif;cursor:pointer}
 .mp[disabled]{opacity:.6;cursor:wait}
+.payt{font-size:20px;margin-top:22px}.mpsub{margin:4px 0 10px;font-size:14px;color:var(--mute)}
+.paybox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.payhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;background:#f2f6ef;border-bottom:1px solid var(--line)}
+.payhead b{font-weight:600}
+.logos{display:flex;gap:5px}.logos i{font-style:normal;height:26px;min-width:38px;border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 11px/1 Outfit,sans-serif}
+.lg-mp{background:#ffe600;color:#2d3277;font-size:8px!important;text-align:center;line-height:.95!important}.lg-visa{background:#1a1f71;color:#fff;font-style:italic!important;letter-spacing:.02em}.lg-mc{background:#231f20}.lg-mc svg{width:30px;height:20px}.lg-mas{background:#fff;border:1px solid var(--line);color:var(--mute);font-weight:500!important;min-width:28px!important}
+.paybody{padding:14px 16px;font-size:14px;text-align:center;color:var(--tinta);background:#f6f4f1}
 .mpnote{font-size:13px;color:var(--gris,#6b5c50);text-align:center;margin-top:6px}
 .paid{background:#e7f6ec;border:1px solid #9fd5b0;color:#1d4d2c;padding:12px 16px;border-radius:14px;margin:12px auto;max-width:1100px;font-size:15px}
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -275,7 +282,10 @@ body:has(.ov:not([hidden])) .wafix{display:none}
  <label for="cref">Referencia (opcional)</label><input id="cref" maxlength="100" placeholder="Ej. frente al parque"></div>
  <label for="cnote">Comentarios (opcional)</label><textarea id="cnote" maxlength="300" placeholder="Algún detalle extra, por ejemplo una medida especial"></textarea>
  <div class="err" id="carterr"></div>
- <div id="mpbox" hidden><button class="mp" type="button" id="paymp">Pagar con tarjeta · Mercado Pago</button><div class="mpnote">Visa, Mastercard, Amex y más. Pago seguro en la página de Mercado Pago.</div></div>
+ <div id="mpbox" hidden><h3 class="payt">Pago</h3><p class="mpsub">Todas las transacciones son seguras y están encriptadas.</p>
+ <div class="paybox"><div class="payhead"><b>Mercado Pago</b><span class="logos" aria-label="Tarjetas Visa, Mastercard y más"><i class="lg-mp">mercado<br>pago</i><i class="lg-visa">VISA</i><i class="lg-mc"><svg viewBox="0 0 32 20" aria-hidden="true"><circle cx="12" cy="10" r="8" fill="#eb001b"/><circle cx="20" cy="10" r="8" fill="#f79e1b" fill-opacity=".9"/></svg></i><i class="lg-mas">+4</i></span></div>
+ <div class="paybody">Se te redirigirá a Mercado Pago para completar tu compra con tarjeta de crédito o débito.</div></div>
+ <button class="mp" type="button" id="paymp">Pagar ahora</button><div class="mpnote">¿Prefieres Yape, Plin o transferencia? Envía tu pedido por WhatsApp.</div></div>
  <div class="acts"><button class="ghost" type="button" id="cartx">Seguir viendo</button><a class="wsp" id="send" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
 </div></div>
 <footer class="band"><div class="wrap">
@@ -318,7 +328,7 @@ function track(ev,p){try{gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
 /* Pagos con tarjeta: true cuando el Apps Script ya tiene el token de Mercado Pago (ver README) */
 const MP_TEST=(()=>{try{const q=new URLSearchParams(location.search).get("prueba");if(q==="mp")localStorage.setItem("estrato-mp-test","1");if(q==="no")localStorage.removeItem("estrato-mp-test");return localStorage.getItem("estrato-mp-test")==="1"}catch(e){return false}})();
-const MP_ON=false||MP_TEST; /* MP_TEST: con ?prueba=mp el botón aparece solo en ese navegador y cobra S/1 (?prueba=no lo apaga) */
+const MP_ON=true||MP_TEST; /* MP_TEST: con ?prueba=mp el botón aparece solo en ese navegador y cobra S/1 (?prueba=no lo apaga) */
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
 /*
   PRECIOS: salen del Excel. La web solo toma las filas cuyo código empieza con
@@ -568,7 +578,7 @@ $("paymp").addEventListener("click",async()=>{const m=check();$("carterr").textC
  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"pagar",code,total,envio:envio()||0,descuento:P.monto,
    items:MP_TEST?[]:cart.map(l=>{const x=line(l);return{sku:x.s&&x.s.sku||"",q:l.q,name:x.label}})})});const j=await r.json();
   if(!j.url)throw new Error(j.error||"sin enlace");try{localStorage.setItem("estrato-pago",code)}catch(e){}location.href=j.url}
- catch(err){b.disabled=false;b.textContent="Pagar con tarjeta · Mercado Pago";$("carterr").textContent="No pudimos abrir Mercado Pago. Intenta de nuevo o envía tu pedido por WhatsApp."}});
+ catch(err){b.disabled=false;b.textContent="Pagar ahora";$("carterr").textContent="No pudimos abrir Mercado Pago. Intenta de nuevo o envía tu pedido por WhatsApp."}});
 (function(){const q=new URLSearchParams(location.search),st=q.get("pago");if(!st)return;const id=q.get("payment_id")||q.get("collection_id"),ref=q.get("external_reference")||"";
  if(id&&API)fetch(API+"?mp_pago="+encodeURIComponent(id)).catch(()=>{});
  const ok=st==="ok"&&(q.get("status")||q.get("collection_status"))==="approved",pen=st==="pendiente"||q.get("status")==="pending"||q.get("status")==="in_process";
