@@ -111,7 +111,7 @@ function mpRevisar_(id) {
         for (var k = 1; k < v.length; k++) {
           if (String(v[k][1]) === code) {
             var actual = String(v[k][11] || "").trim().toLowerCase();
-            if (!actual || actual === "pendiente" || actual === "nuevo") sh.getRange(k + 1, 12).setValue("pagado");
+            if (!actual || actual === "pendiente" || actual === "nuevo" || actual === "recibido") sh.getRange(k + 1, 12).setValue("pagado");
           }
         }
       }
