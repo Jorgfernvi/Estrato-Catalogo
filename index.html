@@ -99,6 +99,7 @@ footer a{color:var(--crema)}
 .panel input,.panel textarea,.panel select{width:100%}
 .pimg{height:170px;display:flex;justify-content:center;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2));border-radius:14px;padding:10px}
 .pimg img{max-height:100%;max-width:100%;object-fit:contain}
+.capas .nm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .capas{position:relative;width:100%;height:100%;aspect-ratio:1/1;max-height:100%}.capas img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:none;transition:opacity .2s}
 .pimg.pimg:has(.capas:not([hidden])){height:260px;padding:10px;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2))}.pimg .capas{width:auto}
 /* fotos propias (EST-xxx): completas, sin recorte, sobre fondo cacao */
@@ -265,8 +266,15 @@ body:has(.ov:not([hidden])) .wafix{display:none}
 /* foto sin fondo transparente (foto real, no recorte) = se muestra completa sobre fondo cacao */
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g,"-");
 function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||top||C.def[1],L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".webp");
- return `<div class="capas" role="img" aria-label="${esc("Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}><img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
-function drawCapas(){const on=!!(cur&&CAPAS[cur.id]);$("addcapas").hidden=!on;$("addimg").hidden=on;if(on)$("addimg").removeAttribute("src");if(on)$("addcapas").outerHTML=capasHTML(cur.id,c1,c2,false).replace('<div class="capas"','<div class="capas" id="addcapas"')}
+ return `<div class="capas" role="img" aria-label="${esc("Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}>${C.nombre?nameSVG(id,t,""):""}<img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
+/* Nombre en relieve dibujado encima de la pieza de arriba. CAPAS[id].nombre = esquinas (px de 1200) del lugar del nombre: tl, tr, bl */
+function nameSVG(id,t,txt){const C=CAPAS[id],N=C.nombre,nm=(String(txt||"").trim()||"LUNA").toUpperCase().slice(0,10),k="nm"+Math.random().toString(36).slice(2,7);
+ const ux=N.tr[0]-N.tl[0],uy=N.tr[1]-N.tl[1],vx=N.bl[0]-N.tl[0],vy=N.bl[1]-N.tl[1],W=1000,H=Math.round(W*Math.hypot(vx,vy)/Math.hypot(ux,uy));
+ const fs=Math.min(H*.8,W/(nm.length*.86+.2)),M=`matrix(${ux/W} ${uy/W} ${vx/H} ${vy/H} ${N.tl[0]} ${N.tl[1]})`,T=(dx,dy,f)=>`<text x="${W/2+dx}" y="${H/2+dy}"${f?` fill="${f}"`:""}>${esc(nm)}</text>`;
+ const F=`font-family="Outfit,sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" letter-spacing="${(fs*.12).toFixed(1)}" text-anchor="middle" dominant-baseline="central"`;
+ /* relieve: sombra abajo-derecha, luz arriba-izquierda y la cara de la letra con la misma textura del render */
+ return `<svg class="nm" viewBox="0 0 1200 1200" aria-hidden="true"><defs><clipPath id="${k}"><text transform="${M}" ${F} x="${W/2}" y="${H/2}">${esc(nm)}</text></clipPath></defs><g transform="${M}" ${F}>${T(fs*.035,fs*.045,"rgba(0,0,0,.32)")}${T(-fs*.03,-fs*.035,"rgba(255,255,255,.55)")}</g><image href="${esc(C.dir+"arriba-"+slug(t)+".webp")}" width="1200" height="1200" clip-path="url(#${k})" style="filter:brightness(1.07)"/></svg>`}
+function drawCapas(){const on=!!(cur&&CAPAS[cur.id]);$("addcapas").hidden=!on;$("addimg").hidden=on;if(on)$("addimg").removeAttribute("src");if(on){$("addcapas").outerHTML=capasHTML(cur.id,c1,c2,false).replace('<div class="capas"','<div class="capas" id="addcapas"');const g=document.querySelector("#addcapas .nm");if(g)g.outerHTML=nameSVG(cur.id,c1||CAPAS[cur.id].def[0],$("txt").value)}}
 function imgOk(el){try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(el,0,0,1,1,0,0,1,1);el.classList.toggle("full",x.getImageData(0,0,1,1).data[3]===255)}catch(e){}}
 function imgErr(el){const fb=el.dataset.fb;if(fb&&!el.src.endsWith(fb)){el.classList.remove("full");el.src=fb}else{el.onerror=null;el.src="icono.png"}}
 /* ===================== CONFIGURACIÓN DE ESTRATO ===================== */
@@ -307,7 +315,7 @@ const FILTRO={extra:45,pack:3,packPrecio:229};
 const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-037":"oculto","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
    Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
-const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"]}};
+const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"],nombre:{tl:[603.9,596.9],tr:[943.1,527.9],bl:[609.6,698.1]}}};
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
 const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila-M":99,"pila-L":129,
@@ -478,6 +486,7 @@ $("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
+$("txt").addEventListener("input",()=>{const g=document.querySelector("#addcapas .nm");if(g&&cur&&CAPAS[cur.id])g.outerHTML=nameSVG(cur.id,c1||CAPAS[cur.id].def[0],$("txt").value)});
 $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.trim():"";
  if(cur.id==="cambia")c1=fil.join(", ");
  const m=!size?(com?"Elige una talla.":cur.id==="cambia"?"Elige una opción: con 1 filtro o Pack 3 colores.":"Elige un tamaño."):cur.id==="cambia"&&fil.length<nInc(cur,size)?(nInc(cur,size)===1?"Elige el color del filtro.":"Elige "+nInc(cur,size)+" colores de filtro."):!c1?(com?"Elige un color.":"Elige el color de la pantalla."):!com&&!cur.acc&&!c2?(cur.id==="cambia"?"Elige el color de las patas.":"Elige el color de la base."):com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
