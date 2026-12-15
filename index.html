@@ -266,7 +266,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
  <div id="sizebox"><span class="lb" id="sizel">Talla</span><div class="opts" id="sizes"></div><div class="hint" id="sizehint"></div></div>
  <span class="lb" id="c1l">Color</span><div class="sw" id="sw1"></div><div class="swl" id="sw1l">Elige un color</div>
  <div id="c2box"><span class="lb" id="c2l">Segundo color (opcional)</span><div class="sw" id="sw2"></div><div class="swl" id="sw2l">Un solo tono</div></div>
- <div id="namebox"><label for="txt">Nombre de tu mascota *</label><input id="txt" maxlength="10" placeholder="Ej. Kuri" autocapitalize="characters"><div class="hint">Hasta 10 letras, en relieve en la misma pieza.</div></div>
+ <div id="namebox"><label for="txt">Nombre de tu mascota *</label><input id="txt" maxlength="40" placeholder="Ej. Kuri" autocapitalize="characters"><div class="hint">En relieve en la misma pieza. Si es largo, la letra se hace más pequeña para que entre.</div></div>
  <span class="lb">Cantidad</span><div class="qty"><button type="button" id="qm" aria-label="Menos">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="Más">+</button></div>
  <div class="err" id="adderr"></div>
  <div class="acts"><button class="ghost" type="button" id="addx">Cancelar</button><button class="solid" type="button" id="addok">Agregar al pedido</button></div>
@@ -305,7 +305,7 @@ const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/
 function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||top||C.def[1],L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".webp");
  return `<div class="capas" role="img" aria-label="${esc("Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}>${C.nombre?nameSVG(id,t,""):""}<img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
 /* Nombre en relieve dibujado encima de la pieza de arriba. CAPAS[id].nombre = esquinas (px de 1200) del lugar del nombre: tl, tr, bl */
-function nameSVG(id,t,txt){const C=CAPAS[id],N=C.nombre,nm=(String(txt||"").trim()||"LUNA").toUpperCase().slice(0,10),k="nm"+Math.random().toString(36).slice(2,7);
+function nameSVG(id,t,txt){const C=CAPAS[id],N=C.nombre,nm=(String(txt||"").trim()||"LUNA").toUpperCase().slice(0,40),k="nm"+Math.random().toString(36).slice(2,7);
  const ux=N.tr[0]-N.tl[0],uy=N.tr[1]-N.tl[1],vx=N.bl[0]-N.tl[0],vy=N.bl[1]-N.tl[1],W=1000,H=Math.round(W*Math.hypot(vx,vy)/Math.hypot(ux,uy));
  const fs=Math.min(H*.8,W/(nm.length*.86+.2)),M=`matrix(${ux/W} ${uy/W} ${vx/H} ${vy/H} ${N.tl[0]} ${N.tl[1]})`,T=(dx,dy,f)=>`<text x="${W/2+dx}" y="${H/2+dy}"${f?` fill="${f}"`:""}>${esc(nm)}</text>`;
  const F=`font-family="Outfit,sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" letter-spacing="${(fs*.12).toFixed(1)}" text-anchor="middle" dominant-baseline="central"`;
@@ -382,7 +382,7 @@ const OPINIONES=[];
 const S3=[["S","10 cm · plato 14 cm"],["M","15 cm · plato 16 cm"],["L","20 cm · plato 18 cm"]],S2=S3.slice(0,2);
 const CATS=[
  {id:"comederos",name:"Comederos",title:"Comer a la altura,",acc:"con su nombre.",
-  perks:[["Postura natural","El plato llega a la altura de su pecho."],["Plato que sale","Acero inoxidable que se lava aparte."],["Base firme","No se arrastra por el piso."],["Su nombre","Hasta 10 letras, en relieve."]],intro:"Plato de acero inoxidable que sale y se lava aparte, base firme y el nombre de tu mascota en relieve. Incluye plato y nombre grabado.",
+  perks:[["Postura natural","El plato llega a la altura de su pecho."],["Plato que sale","Acero inoxidable que se lava aparte."],["Base firme","No se arrastra por el piso."],["Su nombre","En relieve, del largo que quieras."]],intro:"Plato de acero inoxidable que sale y se lava aparte, base firme y el nombre de tu mascota en relieve. Incluye plato y nombre grabado.",
   items:[
   ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["10 cm","gatos y perros pequeños"],["15 cm","perros medianos"],["20 cm","perros grandes"]],{nuevo:true}],
   ["cumbre","Cumbre","Silueta alta con asas laterales y base estriada en otro tono. Fácil de levantar y de limpiar.",S3],
