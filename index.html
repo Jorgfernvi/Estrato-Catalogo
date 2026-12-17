@@ -113,6 +113,9 @@ footer a:hover{text-decoration:underline}
 .panel input,.panel textarea,.panel select{width:100%}
 .pimg{height:170px;display:flex;justify-content:center;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2));border-radius:14px;padding:10px}
 .pimg img{max-height:100%;max-width:100%;object-fit:contain}
+.ver3d{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--cacao);background:transparent;color:var(--cacao);font:600 14px Outfit,sans-serif;cursor:pointer}.ver3d svg{width:18px;height:18px}.ver3d[hidden]{display:none}
+.pimg.is3d{height:min(62vh,360px)!important;padding:0!important;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2))!important}.pimg.is3d>:not(model-viewer){display:none!important}
+.pimg model-viewer{width:100%;height:100%;--poster-color:transparent;border-radius:14px}
 .capas .nm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .capas{position:relative;width:100%;height:100%;aspect-ratio:1/1;max-height:100%}.capas img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:none;transition:opacity .2s}
 .pimg.pimg:has(.capas:not([hidden])){height:260px;padding:10px;background:radial-gradient(90% 80% at 50% 35%,#fffdf9,var(--crema2))}.pimg .capas{width:auto}
@@ -263,6 +266,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
 <button class="cartbtn" id="cartbtn" type="button" hidden>Ver pedido <b id="cartn">0</b></button>
 <div class="ov" id="addov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="addt">
  <div class="pimg"><img id="addimg" alt="" onload="imgOk(this)" onerror="imgErr(this)"><div class="capas" id="addcapas" hidden></div></div>
+ <button type="button" class="ver3d" id="ver3d" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>Ver en 3D</span></button>
  <h2 id="addt" style="margin-top:12px"></h2><p class="sub" id="adds"></p>
  <div id="sizebox"><span class="lb" id="sizel">Talla</span><div class="opts" id="sizes"></div><div class="hint" id="sizehint"></div></div>
  <span class="lb" id="c1l">Color</span><div class="sw" id="sw1"></div><div class="swl" id="sw1l">Elige un color</div>
@@ -328,6 +332,8 @@ if(!/localhost|127\.0\.0\.1|^$/.test(location.hostname)){
 function track(ev,p){try{gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}catch(e){}}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
 /* Pagos con tarjeta: true cuando el Apps Script ya tiene el token de Mercado Pago (ver README) */
+/* 3D girable (model-viewer, se carga solo al tocar "Ver en 3D"). mat: material del .glb -> 1 = color principal, 2 = segundo color */
+const MOD3D={acrux:{src:"3d/acrux.glb",mat:{arriba:1,base:2}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}}};
 const MP_TEST=false;try{localStorage.removeItem("estrato-mp-test")}catch(e){}
 const MP_ON=true;
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
@@ -522,7 +528,7 @@ function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{it
  $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";if(cur.id==="cambia")drawFil();$("sw2l").textContent=com?"Un solo tono":"Elige un color";
  $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";drawCapas();
  if(CAPAS[cur.id]){$("c1l").textContent="Color de la pieza de arriba (con su nombre)";$("c2l").textContent="Color de la base (opcional)";$("sw2l").textContent="Mismo color que arriba"}
- $("addov").hidden=false;$("addx").focus()}
+ close3d();$("addov").hidden=false;$("addx").focus()}
 $("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.dataset.k;drawSizes();if(cur.id==="cambia")drawFil();sub();$("adderr").textContent=""});
 $("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(cur.id==="cambia"){const n=b.dataset.n;fil=fil.includes(n)?fil.filter(x=>x!==n):fil.concat(n);drawFil();sub();$("adderr").textContent="";return}
@@ -531,6 +537,17 @@ $("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
+let mvLoad=null;const loadMV=()=>mvLoad||(mvLoad=new Promise((ok,ko)=>{const x=document.createElement("script");x.type="module";x.src="3d/model-viewer.min.js";x.onload=ok;x.onerror=ko;document.head.appendChild(x)}).then(()=>customElements.whenDefined("model-viewer")).then(()=>{customElements.get("model-viewer").meshoptDecoderLocation="3d/meshopt_decoder.js"}));
+const hexOf=n=>{const c=ALLC.find(x=>x[0]===n);return c&&c[1]};
+function paint3d(){const mv=$("mv3d"),M=cur&&MOD3D[cur.id];if(!mv||!M||!mv.model)return;const C=CAPAS[cur.id],a=c1||(C?C.def[0]:""),b=c2||(C?(c1||C.def[1]):"");
+ for(const [mn,k] of Object.entries(M.mat)){const h=hexOf(k===1?a:b);const m=h&&mv.model.materials.find(x=>x.name===mn);if(m)m.pbrMetallicRoughness.setBaseColorFactor(h)}}
+function close3d(){const mv=$("mv3d");if(mv)mv.remove();document.querySelector("#addov .pimg").classList.remove("is3d");$("ver3d").querySelector("span").textContent="Ver en 3D";$("ver3d").hidden=!(cur&&MOD3D[cur.id])}
+$("ver3d").onclick=()=>{if($("mv3d")){close3d();return}const M=MOD3D[cur.id];if(!M)return;const b=$("ver3d");b.querySelector("span").textContent="Cargando 3D…";track("ver_3d",{item_id:cur.id});
+ loadMV().then(()=>{if(!cur||MOD3D[cur.id]!==M)return;const mv=document.createElement("model-viewer");mv.id="mv3d";
+  for(const [k,v] of Object.entries({src:M.src,alt:"Modelo 3D de "+cur.pre+cur.name,"camera-controls":"","auto-rotate":"","auto-rotate-delay":"0","rotation-per-second":"25deg",ar:"","ar-modes":"webxr scene-viewer quick-look","shadow-intensity":"1","shadow-softness":"0.8",exposure:"1.05","touch-action":"pan-y","camera-orbit":"-25deg 72deg auto","interaction-prompt":"none"}))mv.setAttribute(k,v);
+  mv.addEventListener("load",paint3d);const p=document.querySelector("#addov .pimg");p.appendChild(mv);p.classList.add("is3d");b.querySelector("span").textContent="Ver foto"})
+ .catch(()=>{b.querySelector("span").textContent="Ver en 3D";$("adderr").textContent="No se pudo cargar el 3D. Revisa tu conexión."})};
+for(const k of ["sw1","sw2"])$(k).addEventListener("click",()=>setTimeout(paint3d,0));
 $("txt").addEventListener("input",()=>{const g=document.querySelector("#addcapas .nm");if(g&&cur&&CAPAS[cur.id])g.outerHTML=nameSVG(cur.id,c1||CAPAS[cur.id].def[0],$("txt").value)});
 $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.trim():"";
  if(cur.id==="cambia")c1=fil.join(", ");
