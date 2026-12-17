@@ -68,6 +68,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,te
 @media(prefers-reduced-motion:reduce){.price.sk{animation:none}}
 .eta{font-size:13px;color:var(--mute);text-align:right}
 .add{font:600 15px Outfit,sans-serif;height:46px;border-radius:999px;border:0;background:var(--cacao);color:var(--crema);cursor:pointer;margin-top:10px}
+.add.avisar{display:flex;align-items:center;justify-content:center;text-decoration:none;background:transparent;color:var(--cacao);border:1.5px solid var(--cacao)}
 .add:hover{background:var(--naranja);color:#fff}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 .info{background:var(--cacao);color:var(--crema)}
@@ -348,6 +349,8 @@ const PROXIMAMENTE=[];
    Para apagarla antes, pon activa:false. */
 const PROMO={activa:true,pct:15,cupos:5};
 const PRONTO=id=>PROXIMAMENTE.includes(id);
+const PRONTO_MODELOS=["vega"]; /* modelos visibles pero sin venta todavía: muestran "Próximamente" y un botón para avisar por WhatsApp */
+const PRONTO_M=d=>!!d&&(PRONTO(d.cat)||PRONTO_MODELOS.includes(d.id));
 /* LÁMPARA COLOR CAMBIABLE (EST-014, incluye 1 filtro) + FILTRO DE COLOR (EST-015).
    extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
    pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
@@ -479,11 +482,11 @@ let cat=CATS.map(c=>c.id).find(id=>!PRONTO(id))||"comederos";
 const promoD=d=>d.cat==="lamparas"&&!d.acc&&promoOn();
 function deal(d){if(d.id!=="cambia")return"";const k=d.sizes[1],f=byId("filtro").sizes[0].price;if(k.price==null)return"";
  return `<p class="deal"><b>Pack 3 colores: S/ ${money(k.price)}</b>${k.was?` <s>S/ ${money(k.was)}</s>`:""}<br>o agrega filtros extra a S/ ${money(FILTRO.extra)}${f!=null&&f>FILTRO.extra?` (sueltos S/ ${money(f)})`:""}</p>`}
-function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO(d.cat);
+function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO_M(d);
  return `<article class="card"><div class="art">${CAPAS[d.id]?capasHTML(d.id):`<img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy">`}</div>
  <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">${diasD(d)?"Listo en "+diasD(d)+" días":"Hecho a pedido"}</span>`}</div>
- ${soon?"":`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
+ ${soon?(PRONTO(d.cat)?"":`<a class="add avisar" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola Estrato, avísame cuando salga el comedero "+d.name)}">Avísame</a>`):`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
 function extra(c){if(c.id==="comederos"&&SOLO_COMEDEROS.length)return"";return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
  :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. La Espiral viene en dos tamaños para combinar.</p></div>`}
@@ -499,7 +502,7 @@ addEventListener("hashchange",()=>go(location.hash.slice(1),true));
 $("pal").innerHTML=COLORS.map(([g,cs])=>`<div class="grp">${g}</div><div class="pal">${cs.map(([n,h])=>`<span><i style="background:${h}"></i>${n}</span>`).join("")}</div>`).join("");
 /* ---------- agregar ---------- */
 let cart=[];try{cart=JSON.parse(localStorage.getItem("estrato-cart")||"[]")}catch(e){cart=[]}
-const okLine=l=>byId(l.id)&&!PRONTO(byId(l.id).cat)&&byId(l.id).sizes.some(s=>s.k===l.size);
+const okLine=l=>byId(l.id)&&!PRONTO_M(byId(l.id))&&byId(l.id).sizes.some(s=>s.k===l.size);
 let pend=cart.filter(l=>!okLine(l));cart=cart.filter(okLine); /* los productos nuevos del Excel se recuperan al cargar los precios */
 const save=()=>{try{localStorage.setItem("estrato-cart",JSON.stringify(cart))}catch(e){}};
 let cur=null,qty=1,c1="",c2="",size="",fil=[];
