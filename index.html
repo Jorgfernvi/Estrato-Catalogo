@@ -68,6 +68,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,te
 @media(prefers-reduced-motion:reduce){.price.sk{animation:none}}
 .eta{font-size:13px;color:var(--mute);text-align:right}
 .add{font:600 15px Outfit,sans-serif;height:46px;border-radius:999px;border:0;background:var(--cacao);color:var(--crema);cursor:pointer;margin-top:10px}
+.add.ver3c{margin-top:8px}
 .add.avisar{display:flex;align-items:center;justify-content:center;text-decoration:none;background:transparent;color:var(--cacao);border:1.5px solid var(--cacao)}
 .add:hover{background:var(--naranja);color:#fff}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
@@ -276,6 +277,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
  <div class="err" id="adderr"></div>
  <div class="acts"><button class="ghost" type="button" id="addx">Cancelar</button><button class="solid" type="button" id="addok">Agregar al pedido</button></div>
 </div></div>
+<div class="ov" id="v3dov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="v3dt"><h2 id="v3dt"></h2><p class="sub">Gíralo con el dedo. Próximamente a la venta.</p><div class="pimg is3d" id="v3dbox"></div><div class="acts"><button class="ghost" type="button" id="v3dx">Cerrar</button></div></div></div>
 <div class="ov" id="cartov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="cartt">
  <h2 id="cartt">Tu pedido</h2><p class="sub" id="cartsub">Revísalo y envíalo por WhatsApp. Te respondemos con los datos para pagar.</p>
  <div id="lines"></div><div class="ship" id="shipline" hidden><span id="shipl"></span><span id="shipv"></span></div><div class="tot"><span>Total</span><span id="ctot"></span></div><div class="hint" id="totnote"></div>
@@ -333,7 +335,7 @@ function track(ev,p){try{gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
 /* Pagos con tarjeta: true cuando el Apps Script ya tiene el token de Mercado Pago (ver README) */
 /* 3D girable (model-viewer, se carga solo al tocar "Ver en 3D"). mat: material del .glb -> 1 = color principal, 2 = segundo color */
-const MOD3D={acrux:{src:"3d/acrux.glb",mat:{arriba:1,base:2}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}}};
+const MOD3D={acrux:{src:"3d/acrux.glb",mat:{arriba:1,base:2}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}},vega:{src:"3d/vega.glb",mat:{arriba:1,base:2}}};
 const MP_TEST=false;try{localStorage.removeItem("estrato-mp-test")}catch(e){}
 const MP_ON=true;
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
@@ -492,7 +494,7 @@ function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO_M(d);
  return `<article class="card"><div class="art">${CAPAS[d.id]?capasHTML(d.id):`<img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy">`}</div>
  <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">${diasD(d)?"Listo en "+diasD(d)+" días":"Hecho a pedido"}</span>`}</div>
- ${soon?(PRONTO(d.cat)?"":`<a class="add avisar" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola Estrato, avísame cuando salga el comedero "+d.name)}">Avísame</a>`):`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
+ ${soon?(PRONTO(d.cat)?"":`<a class="add avisar" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola Estrato, avísame cuando salga el comedero "+d.name)}">Avísame</a>${MOD3D[d.id]?`<button class="add ver3c" type="button" data-v3="${d.id}">Ver en 3D</button>`:""}`):`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
 function extra(c){if(c.id==="comederos"&&SOLO_COMEDEROS.length)return"";return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
  :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. La Espiral viene en dos tamaños para combinar.</p></div>`}
@@ -548,6 +550,12 @@ $("ver3d").onclick=()=>{if($("mv3d")){close3d();return}const M=MOD3D[cur.id];if(
   mv.addEventListener("load",paint3d);const p=document.querySelector("#addov .pimg");p.appendChild(mv);p.classList.add("is3d");b.querySelector("span").textContent="Ver foto"})
  .catch(()=>{b.querySelector("span").textContent="Ver en 3D";$("adderr").textContent="No se pudo cargar el 3D. Revisa tu conexión."})};
 for(const k of ["sw1","sw2"])$(k).addEventListener("click",()=>setTimeout(paint3d,0));
+$("col").addEventListener("click",e=>{const b=e.target.closest("[data-v3]");if(!b)return;const d=byId(b.dataset.v3),M=d&&MOD3D[d.id];if(!M)return;track("ver_3d",{item_id:d.id});
+ $("v3dt").textContent=d.pre+d.name;$("v3dbox").innerHTML='<span class="price sk" role="status" aria-label="Cargando 3D"></span>';$("v3dov").hidden=false;
+ loadMV().then(()=>{const mv=document.createElement("model-viewer");for(const [k,v] of Object.entries({src:M.src,alt:"Modelo 3D de "+d.pre+d.name,"camera-controls":"","auto-rotate":"","auto-rotate-delay":"0","rotation-per-second":"25deg",ar:"","ar-modes":"webxr scene-viewer quick-look","shadow-intensity":"1","shadow-softness":"0.8",exposure:"1.05","touch-action":"pan-y","camera-orbit":"-25deg 72deg auto","interaction-prompt":"none"}))mv.setAttribute(k,v);
+  const C=CAPAS[d.id];mv.addEventListener("load",()=>{if(!C)return;for(const [mn,k] of Object.entries(M.mat)){const h=hexOf(C.def[k-1]);const m=h&&mv.model.materials.find(x=>x.name===mn);if(m)m.pbrMetallicRoughness.setBaseColorFactor(h)}});
+  $("v3dbox").innerHTML="";$("v3dbox").appendChild(mv)}).catch(()=>{$("v3dbox").textContent="No se pudo cargar el 3D."})});
+$("v3dx").onclick=()=>{$("v3dov").hidden=true;$("v3dbox").innerHTML=""};
 $("txt").addEventListener("input",()=>{const g=document.querySelector("#addcapas .nm");if(g&&cur&&CAPAS[cur.id])g.outerHTML=nameSVG(cur.id,c1||CAPAS[cur.id].def[0],$("txt").value)});
 $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.trim():"";
  if(cur.id==="cambia")c1=fil.join(", ");
