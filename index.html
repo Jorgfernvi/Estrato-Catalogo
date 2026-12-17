@@ -335,7 +335,8 @@ function track(ev,p){try{gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}
 /* URL /exec del script de Google (el mismo Excel de Figurama). Vacío = sin precios en vivo */
 /* Pagos con tarjeta: true cuando el Apps Script ya tiene el token de Mercado Pago (ver README) */
 /* 3D girable (model-viewer, se carga solo al tocar "Ver en 3D"). mat: material del .glb -> 1 = color principal, 2 = segundo color */
-const MOD3D={acrux:{src:"3d/acrux.glb",mat:{arriba:1,base:2}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}},vega:{src:"3d/vega.glb",mat:{arriba:1,base:2}}};
+const GL3D=(()=>{try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(g&&g.getExtension("WEBGL_lose_context"))g.getExtension("WEBGL_lose_context").loseContext();return !!g}catch(e){return false}})();
+const MOD3D=GL3D?{acrux:{src:"3d/acrux.glb",mat:{arriba:1,base:2}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}},vega:{src:"3d/vega.glb",mat:{arriba:1,base:2}}}:{};
 const MP_TEST=false;try{localStorage.removeItem("estrato-mp-test")}catch(e){}
 const MP_ON=true;
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
@@ -539,7 +540,7 @@ $("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
-let mvLoad=null;const loadMV=()=>mvLoad||(mvLoad=new Promise((ok,ko)=>{const x=document.createElement("script");x.type="module";x.src="3d/model-viewer.min.js";x.onload=ok;x.onerror=ko;document.head.appendChild(x)}).then(()=>customElements.whenDefined("model-viewer")).then(()=>{customElements.get("model-viewer").meshoptDecoderLocation="3d/meshopt_decoder.js"}));
+let mvLoad=null;const loadMV=()=>mvLoad||(mvLoad=new Promise((ok,ko)=>{window.ModelViewerElement=Object.assign(window.ModelViewerElement||{},{meshoptDecoderLocation:new URL("3d/meshopt_decoder.js",location.href).href});const x=document.createElement("script");x.type="module";x.src="3d/model-viewer.min.js";x.onload=ok;x.onerror=ko;document.head.appendChild(x)}).then(()=>customElements.whenDefined("model-viewer")).then(()=>{const E=customElements.get("model-viewer");if(!E.meshoptDecoderLocation)E.meshoptDecoderLocation=window.ModelViewerElement.meshoptDecoderLocation}));
 const hexOf=n=>{const c=ALLC.find(x=>x[0]===n);return c&&c[1]};
 function paint3d(){const mv=$("mv3d"),M=cur&&MOD3D[cur.id];if(!mv||!M||!mv.model)return;const C=CAPAS[cur.id],a=c1||(C?C.def[0]:""),b=c2||(C?(c1||C.def[1]):"");
  for(const [mn,k] of Object.entries(M.mat)){const h=hexOf(k===1?a:b);const m=h&&mv.model.materials.find(x=>x.name===mn);if(m)m.pbrMetallicRoughness.setBaseColorFactor(h)}}
@@ -547,13 +548,13 @@ function close3d(){const mv=$("mv3d");if(mv)mv.remove();document.querySelector("
 $("ver3d").onclick=()=>{if($("mv3d")){close3d();return}const M=MOD3D[cur.id];if(!M)return;const b=$("ver3d");b.querySelector("span").textContent="Cargando 3D…";track("ver_3d",{item_id:cur.id});
  loadMV().then(()=>{if(!cur||MOD3D[cur.id]!==M)return;const mv=document.createElement("model-viewer");mv.id="mv3d";
   for(const [k,v] of Object.entries({src:M.src,alt:"Modelo 3D de "+cur.pre+cur.name,"camera-controls":"","auto-rotate":"","auto-rotate-delay":"0","rotation-per-second":"25deg",ar:"","ar-modes":"webxr scene-viewer quick-look","shadow-intensity":"1","shadow-softness":"0.8",exposure:"1.05","touch-action":"pan-y","camera-orbit":"-25deg 72deg auto","interaction-prompt":"none"}))mv.setAttribute(k,v);
-  mv.addEventListener("load",paint3d);const p=document.querySelector("#addov .pimg");p.appendChild(mv);p.classList.add("is3d");b.querySelector("span").textContent="Ver foto"})
+  mv.addEventListener("load",paint3d);mv.addEventListener("error",()=>{close3d();$("adderr").textContent="No se pudo cargar el 3D en este equipo."});const p=document.querySelector("#addov .pimg");p.appendChild(mv);p.classList.add("is3d");b.querySelector("span").textContent="Ver foto"})
  .catch(()=>{b.querySelector("span").textContent="Ver en 3D";$("adderr").textContent="No se pudo cargar el 3D. Revisa tu conexión."})};
 for(const k of ["sw1","sw2"])$(k).addEventListener("click",()=>setTimeout(paint3d,0));
 $("col").addEventListener("click",e=>{const b=e.target.closest("[data-v3]");if(!b)return;const d=byId(b.dataset.v3),M=d&&MOD3D[d.id];if(!M)return;track("ver_3d",{item_id:d.id});
  $("v3dt").textContent=d.pre+d.name;$("v3dbox").innerHTML='<span class="price sk" role="status" aria-label="Cargando 3D"></span>';$("v3dov").hidden=false;
  loadMV().then(()=>{const mv=document.createElement("model-viewer");for(const [k,v] of Object.entries({src:M.src,alt:"Modelo 3D de "+d.pre+d.name,"camera-controls":"","auto-rotate":"","auto-rotate-delay":"0","rotation-per-second":"25deg",ar:"","ar-modes":"webxr scene-viewer quick-look","shadow-intensity":"1","shadow-softness":"0.8",exposure:"1.05","touch-action":"pan-y","camera-orbit":"-25deg 72deg auto","interaction-prompt":"none"}))mv.setAttribute(k,v);
-  const C=CAPAS[d.id];mv.addEventListener("load",()=>{if(!C)return;for(const [mn,k] of Object.entries(M.mat)){const h=hexOf(C.def[k-1]);const m=h&&mv.model.materials.find(x=>x.name===mn);if(m)m.pbrMetallicRoughness.setBaseColorFactor(h)}});
+  const C=CAPAS[d.id];mv.addEventListener("error",()=>{$("v3dbox").textContent="No se pudo cargar el 3D en este equipo."});mv.addEventListener("load",()=>{if(!C)return;for(const [mn,k] of Object.entries(M.mat)){const h=hexOf(C.def[k-1]);const m=h&&mv.model.materials.find(x=>x.name===mn);if(m)m.pbrMetallicRoughness.setBaseColorFactor(h)}});
   $("v3dbox").innerHTML="";$("v3dbox").appendChild(mv)}).catch(()=>{$("v3dbox").textContent="No se pudo cargar el 3D."})});
 $("v3dx").onclick=()=>{$("v3dov").hidden=true;$("v3dbox").innerHTML=""};
 $("txt").addEventListener("input",()=>{const g=document.querySelector("#addcapas .nm");if(g&&cur&&CAPAS[cur.id])g.outerHTML=nameSVG(cur.id,c1||CAPAS[cur.id].def[0],$("txt").value)});
