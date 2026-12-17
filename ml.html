@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Estrato · Conectar Mercado Libre</title><link rel="icon" href="icono.png">
+<style>
+:root{--cacao:#3a2b21;--crema:#f1ece4;--naranja:#e0703a;--mute:#7b6c60;--line:#ddd3c4;--card:#faf7f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--crema);color:var(--cacao);font:16px/1.5 system-ui,sans-serif;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:440px;width:100%;text-align:center}
+h1{font-size:20px;margin:0 0 8px}p{margin:8px 0;color:var(--mute)}
+code{display:block;margin:16px 0;padding:12px;border:1px dashed var(--line);border-radius:10px;background:#fff;color:var(--cacao);font-size:15px;word-break:break-all}
+button{background:var(--naranja);color:#fff;border:0;border-radius:999px;padding:10px 22px;font:600 15px system-ui,sans-serif;cursor:pointer}
+</style></head><body><div class="box" id="b"></div>
+<script>
+const q=new URLSearchParams(location.search),code=q.get("code"),b=document.getElementById("b");
+if(code){b.innerHTML='<h1>Mercado Libre autorizó a Estrato</h1><p>Copia este código y pégalo en el Excel: menú <b>Mercado Libre → 3. Pegar código de autorización</b>.</p><code id="c"></code><button id="k">Copiar código</button><p style="font-size:13px">Vence en 10 minutos.</p>';
+ document.getElementById("c").textContent=code;
+ document.getElementById("k").onclick=()=>navigator.clipboard.writeText(code).then(()=>{document.getElementById("k").textContent="Copiado"});}
+else{b.innerHTML='<h1>Sin código</h1><p id="e"></p>';document.getElementById("e").textContent=q.get("error_description")||q.get("error")||"Abre esta página desde el link de autorización del Excel."}
+</script></body></html>
