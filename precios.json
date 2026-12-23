@@ -389,10 +389,20 @@
       "price": 98,
       "sku": "EST-039",
       "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Vega 20 cm alto",
+      "note": "",
+      "price": 150.5,
+      "sku": "EST-040",
+      "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "13/12/2026 11:47"
+  "updated": "23/12/2026 10:03"
 }
