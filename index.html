@@ -358,13 +358,13 @@ const PROXIMAMENTE=[];
    Para apagarla antes, pon activa:false. */
 const PROMO={activa:true,pct:15,cupos:5};
 const PRONTO=id=>PROXIMAMENTE.includes(id);
-const PRONTO_MODELOS=["vega"]; /* modelos visibles pero sin venta todavía: muestran "Próximamente" y un botón para avisar por WhatsApp */
+const PRONTO_MODELOS=[]; /* modelos visibles pero sin venta todavía: muestran "Próximamente" y un botón para avisar por WhatsApp */
 const PRONTO_M=d=>!!d&&(PRONTO(d.cat)||PRONTO_MODELOS.includes(d.id));
 /* LÁMPARA COLOR CAMBIABLE (EST-014, incluye 1 filtro) + FILTRO DE COLOR (EST-015).
    extra: precio de cada filtro adicional comprado junto con la lámpara (suelto vale lo del Excel).
    pack: filtros que trae el Pack · packPrecio: precio del Pack (se muestra tachada la suma normal). */
 const FILTRO={extra:45,pack:3,packPrecio:229};
-const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-037":"oculto","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm"};
+const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-037":"oculto","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm","EST-040":"vega:20 cm"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
    Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
 const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"],nombre:{tl:[603.9,596.9],tr:[943.1,527.9],bl:[609.6,698.1]}},
@@ -398,7 +398,7 @@ const CATS=[
   perks:[["Postura natural","El plato llega a la altura de su pecho."],["Plato que sale","Acero inoxidable que se lava aparte."],["Base firme","No se arrastra por el piso."],["Su nombre","En relieve, del largo que quieras."]],intro:"Plato de acero inoxidable que sale y se lava aparte, base firme y el nombre de tu mascota en relieve. Incluye plato y nombre grabado.",
   items:[
   ["acrux","Acrux","Dos piezas que encajan: la de arriba lleva su nombre en relieve y la base puede ir en otro tono. Plato de acero grande que sale y se lava aparte.",[["10 cm","gatos y perros pequeños"],["15 cm","perros medianos"],["20 cm","perros grandes"]],{nuevo:true}],
-  ["vega","Vega","Base con borde ondulado en otro tono y la pieza de arriba con su nombre en relieve. Plato de acero que sale y se lava aparte.",[["10 cm","gatos y perros pequeños"],["15 cm","perros medianos"],["20 cm","perros grandes"]],{nuevo:true}],
+  ["vega","Vega","Base con borde ondulado en otro tono y la pieza de arriba con su nombre en relieve. Plato de acero que sale y se lava aparte.",[["20 cm","perros grandes"]],{nuevo:true}] /* 10 y 15 cm: cuando estén en el Excel */,
   ["cumbre","Cumbre","Silueta alta con asas laterales y base estriada en otro tono. Fácil de levantar y de limpiar.",S3],
   ["pila","Pila","Tres anillos redondeados apilados. Suave a la vista, firme en el piso.",S3],
   /* después del lanzamiento: ["base","Base","Aro claro con el nombre y base estriada oscura. Sobrio para cualquier piso.",S3], */
@@ -493,7 +493,7 @@ function deal(d){if(d.id!=="cambia")return"";const k=d.sizes[1],f=byId("filtro")
  return `<p class="deal"><b>Pack 3 colores: S/ ${money(k.price)}</b>${k.was?` <s>S/ ${money(k.was)}</s>`:""}<br>o agrega filtros extra a S/ ${money(FILTRO.extra)}${f!=null&&f>FILTRO.extra?` (sueltos S/ ${money(f)})`:""}</p>`}
 function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO_M(d);
  return `<article class="card"><div class="art">${CAPAS[d.id]?capasHTML(d.id):`<img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy">`}</div>
- <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":"Talla única · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
+ <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":d.sizes[0].k==="Única"?"Talla única · ":"Talla "+esc(d.sizes[0].k)+" · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">${diasD(d)?"Listo en "+diasD(d)+" días":"Hecho a pedido"}</span>`}</div>
  ${soon?(PRONTO(d.cat)?"":`<a class="add avisar" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola Estrato, avísame cuando salga el comedero "+d.name)}">Avísame</a>${MOD3D[d.id]?`<button class="add ver3c" type="button" data-v3="${d.id}">Ver en 3D</button>`:""}`):`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
 function extra(c){if(c.id==="comederos"&&SOLO_COMEDEROS.length)return"";return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
