@@ -284,7 +284,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
  <div id="lines"></div><div class="ship" id="shipline" hidden><span id="shipl"></span><span id="shipv"></span></div><div class="tot"><span>Total</span><span id="ctot"></span></div><div class="hint" id="totnote"></div>
  <label for="cname">Nombre y apellido *</label><input id="cname" maxlength="60" autocomplete="name" placeholder="Ej. Diego Ramírez">
  <label for="cphone">Celular *</label><input id="cphone" type="tel" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="Ej. 987 654 321">
- <label for="cdel">Entrega *</label><select id="cdel"><option value="Lima">Envío a domicilio en Lima</option><option value="Provincias">Envío a provincias</option><option value="Recojo">Recojo en taller</option></select>
+ <label for="cdel">Entrega *</label><select id="cdel"><option value="Lima">Envío a domicilio en Lima</option><option value="Provincias">Envío a provincias</option></select>
  <div id="addrbox"><label for="caddr">Dirección *</label><input id="caddr" maxlength="120" autocomplete="street-address" placeholder="Av. / Calle, número, dpto.">
  <label for="cdist">Distrito y ciudad *</label><input id="cdist" maxlength="40" placeholder="Ej. Surco, Lima">
  <label for="cref">Referencia (opcional)</label><input id="cref" maxlength="100" placeholder="Ej. frente al parque"></div>
@@ -658,7 +658,7 @@ function refresh(){drawPromo();for(const v of ["comederos","hogar"])$("n-"+v).te
  $("tab-comederos").innerHTML="Mascotas"+(PRONTO("comederos")?'<span class="soon">Pronto</span>':"");render();drawCart()}
 /* textos que salen de la configuración */
 {const f=n=>n==null?"por cotizar":"S/ "+money(n);
- $("shiptxt").textContent="Envío en Lima "+f(ENVIO.lima)+", a provincias "+f(ENVIO.provincias)+", o recojo gratis en taller.";
+ $("shiptxt").textContent="Envío en Lima "+f(ENVIO.lima)+" y a provincias "+f(ENVIO.provincias)+".";
  if(ENVIO.dias){$("step4").textContent="Paga con Yape, Plin o transferencia y tu pedido queda listo en "+ENVIO.dias+" días hábiles.";$("t-plazo").textContent="Tu pedido queda listo en "+ENVIO.dias+" días hábiles desde tu pago, y te avisamos por WhatsApp cuando sale."}
  $("t-ig").href=REDES.ig;$("t-tt").href=REDES.tt;
  {const w=t=>"https://wa.me/"+WSP+"?text="+encodeURIComponent(t);$("f-club").href=w("Hola Estrato, quiero unirme al Club Estrato");$("f-wsp").href=w("Hola Estrato, tengo una consulta");$("f-b2b").href=w("Hola Estrato, tengo una veterinaria / pet shop y quiero información para vender sus productos");$("f-ig").href=REDES.ig;$("f-tt").href=REDES.tt;$("f-y").textContent=new Date().getFullYear();$("f-envtxt").textContent="Lima S/"+ENVIO.lima+" · provincias S/"+ENVIO.provincias+" · recojo gratis"}
