@@ -337,7 +337,7 @@ function track(ev,p){try{gtag("event",ev,Object.assign({currency:"PEN"},p||{}))}
 /* Pagos con tarjeta: true cuando el Apps Script ya tiene el token de Mercado Pago (ver README) */
 /* 3D girable (model-viewer, se carga solo al tocar "Ver en 3D"). mat: material del .glb -> 1 = color principal, 2 = segundo color */
 const GL3D=(()=>{try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(g&&g.getExtension("WEBGL_lose_context"))g.getExtension("WEBGL_lose_context").loseContext();return !!g}catch(e){return false}})();
-const MOD3D=GL3D?{acrux:{src:"3d/acrux.glb",mat:{arriba:1,nombre:1,base:2},n:{w:.128,h:.040,s:.031,mw:.118}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}},vega:{src:"3d/vega.glb",mat:{arriba:1,nombre:1,base:2},n:{w:.082,h:.030,s:.022,mw:.072}}}:{};
+const MOD3D=GL3D?{acrux:{src:"3d/acrux.glb",mat:{arriba:1,nombre:1,base:2},n:{w:.128,h:.040,s:.031,mw:.118}},panal:{src:"3d/panal.glb",mat:{pantalla:1,base:2}},radio:{src:"3d/radio.glb",mat:{carcasa:1,letras:1,frente:2}},vega:{src:"3d/vega.glb",mat:{arriba:1,nombre:1,base:2},n:{w:.082,h:.030,s:.022,mw:.072}}}:{};
 const MP_TEST=false;try{localStorage.removeItem("estrato-mp-test")}catch(e){}
 const MP_ON=true;
 const API="https://script.google.com/macros/s/AKfycbxn7e9GXNoblyll7nvFS4zgM0vLr3ug6F7nsigpUhosmnW8jfWdmFnfE-SmfpvD0jtj/exec";
