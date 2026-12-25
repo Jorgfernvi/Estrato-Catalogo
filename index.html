@@ -467,7 +467,7 @@ function addNew(it,P){const sku=String(it.sku).trim().toUpperCase(),c=CATS.find(
 /* Precios del Excel redondeados al múltiplo de 5 más cercano (119 → 120, 126.5 → 125) */
 const R5=p=>Math.round(p/5)*5;
 /* precio fijo en la web, distinto al del Excel (ej. para cubrir la comisión de Mercado Pago) */
-const PRECIO_WEB={"EST-041":90};
+const PRECIO_WEB={};
 function applyPrices(items){
  for(let i=DATA.length-1;i>=0;i--)if(DATA[i].dyn)DATA.splice(i,1);
  for(const d of DATA){d.desc=d.desc0;d.photo=null;for(const s of d.sizes){s.price=PRECIOS_BASE[d.id+"-"+s.k]??null;s.was=null;s.sku="";s.days=0;if(s.d0==null)s.d0=s.d;s.d=s.d0}}
