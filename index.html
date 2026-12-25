@@ -357,7 +357,7 @@ const PROXIMAMENTE=[];
 /* PROMO DE LANZAMIENTO: % de descuento en las primeras N lámparas pagadas.
    El script cuenta las lámparas de "Pedidos Web" con Estado Pagado/Imprimiendo/Enviado/Entregado.
    Para apagarla antes, pon activa:false. */
-const PROMO={activa:true,pct:15,cupos:5,cinta:false}; /* cinta: mostrar la franja de arriba con el lanzamiento */
+const PROMO={activa:false,pct:15,cupos:5,cinta:false}; /* cinta: mostrar la franja de arriba con el lanzamiento */
 const PRONTO=id=>PROXIMAMENTE.includes(id);
 const PRONTO_MODELOS=[]; /* modelos visibles pero sin venta todavía: muestran "Próximamente" y un botón para avisar por WhatsApp */
 const PRONTO_M=d=>!!d&&(PRONTO(d.cat)||PRONTO_MODELOS.includes(d.id));
