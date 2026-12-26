@@ -409,10 +409,20 @@
       "price": 85.5,
       "sku": "EST-041",
       "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Estaca Plata",
+      "note": "",
+      "price": 27.5,
+      "sku": "EST-042",
+      "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "25/12/2026 16:35"
+  "updated": "26/12/2026 17:54"
 }
