@@ -45,6 +45,11 @@ Las lámparas se cuentan con `script-promo.gs` (pegarlo en el Apps Script): cuen
 2. Settings → Pages → main, / (root).
 3. El número de WhatsApp está en `WSP` dentro de `index.html` (hoy 922 128 784).
 
+## Pinzas de playa (pack de 4)
+- El precio (S/ 25 el pack) está en `PRECIOS_BASE`, como `"pinzas-Única"`. Si agregas al Excel una fila `EST-` cuyo nombre empiece con "Pinzas", manda el precio del Excel. El precio de esa fila es el del pack completo.
+- `pack` es cuántas pinzas trae y `modelos` es la lista que ve el cliente. Para sumar un modelo, agrega `["archivo","Nombre"]` y su foto cuadrada en `fotos/pinzas/archivo.webp`.
+- El cliente arma su mezcla (puede repetir) y los modelos elegidos salen en el carrito, en WhatsApp y en "Pedidos Web".
+
 ## Lámpara Color Cambiable (EST-014) y Filtro de color (EST-015)
 - Los precios salen del Excel: EST-014 es la lámpara con 1 filtro y EST-015 es el filtro suelto. Estos dos códigos se reconocen por SKU, así que el nombre en el Excel puede ser cualquiera.
 - En `index.html`, `FILTRO={extra:45,pack:3,packPrecio:219}`:
