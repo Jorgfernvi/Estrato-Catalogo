@@ -310,8 +310,8 @@ body:has(.ov:not([hidden])) .wafix{display:none}
 <script>
 /* foto sin fondo transparente (foto real, no recorte) = se muestra completa sobre fondo cacao */
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g,"-");
-function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||top||C.def[1],L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".webp");
- return `<div class="capas" role="img" aria-label="${esc("Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}>${C.nombre?nameSVG(id,t,""):""}<img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
+function capasHTML(id,top,base,lazy=true){const C=CAPAS[id],t=top||C.def[0],b=base||(C.indep?C.def[1]:top||C.def[1]),L=lazy?' loading="lazy"':"",u=f=>esc(C.dir+f+".webp");
+ return `<div class="capas" role="img" aria-label="${esc(C.indep?byId(id).name+": carcasa "+t+", frente "+b:"Comedero "+byId(id).name+": arriba "+t+", base "+b)}"><img src="${u("sombra")}" alt=""${L} onerror="this.remove()"><img src="${u("base-"+slug(b))}" alt=""${L}><img src="${u("arriba-"+slug(t))}" alt=""${L}>${C.nombre?nameSVG(id,t,""):""}<img src="${u("plato")}" alt=""${L} onerror="this.remove()"></div>`}
 /* Nombre en relieve dibujado encima de la pieza de arriba. CAPAS[id].nombre = esquinas (px de 1200) del lugar del nombre: tl, tr, bl */
 function nameSVG(id,t,txt){const C=CAPAS[id],N=C.nombre,nm=(String(txt||"").trim()||"LUNA").toUpperCase().slice(0,40),k="nm"+Math.random().toString(36).slice(2,7);
  const ux=N.tr[0]-N.tl[0],uy=N.tr[1]-N.tl[1],vx=N.bl[0]-N.tl[0],vy=N.bl[1]-N.tl[1],W=1000,H=Math.round(W*Math.hypot(vx,vy)/Math.hypot(ux,uy));
@@ -368,7 +368,8 @@ const FILTRO={extra:45,pack:3,packPrecio:229};
 const SKU_MAP={"EST-014":"cambia","EST-015":"filtro","EST-039":"acrux:10 cm","EST-037":"oculto","EST-038":"acrux:15 cm","EST-036":"acrux:20 cm","EST-040":"vega:20 cm","EST-041":"radio"};
 /* Modelos con foto por capas (renders 3D): la imagen cambia con el color de cada pieza.
    Archivos en fotos/<carpeta>/: sombra.webp, base-<color>.webp, arriba-<color>.webp, plato.webp (de abajo hacia arriba) */
-const CAPAS={acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"],nombre:{tl:[603.9,596.9],tr:[943.1,527.9],bl:[609.6,698.1]}},
+const CAPAS={radio:{dir:"fotos/radio/",def:["Verde oscuro","Arena"],indep:true}, /* indep: el 2.º color no copia al 1.º (arriba = carcasa, base = frente) */
+ acrux:{dir:"fotos/atrux/",def:["Verde oscuro","Arena"],nombre:{tl:[603.9,596.9],tr:[943.1,527.9],bl:[609.6,698.1]}},
  vega:{dir:"fotos/vega/",def:["Rosado","Violeta"],nombre:{tl:[435.7,401.6],tr:[943.9,309.0],bl:[442.1,522.0],dx:-30}}};
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
@@ -538,17 +539,17 @@ function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
  $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):PQ())+" · "+plazo(diasD(cur,size))}
 function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat}]});qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";if(!CAPAS[cur.id])$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
- $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=CAPAS[cur.id]?"La medida es la altura aproximada del plato desde el piso. Mide a tu mascota parada desde el piso hasta su pecho y elige la más cercana por debajo.":com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
+ $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=CAPAS[cur.id]&&!CAPAS[cur.id].indep?"La medida es la altura aproximada del plato desde el piso. Mide a tu mascota parada desde el piso hasta su pecho y elige la más cercana por debajo.":com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
  $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":cur.cat==="hogar"?"Color de la carcasa":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":cur.cat==="hogar"?"Color del frente":"Color de la base";$("c2box").hidden=!!cur.acc;$("namebox").hidden=!com;
  $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";if(cur.id==="cambia")drawFil();$("sw2l").textContent=com?"Un solo tono":"Elige un color";
  $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";drawCapas();
- if(CAPAS[cur.id]){$("c1l").textContent="Color de la pieza de arriba (con su nombre)";$("c2l").textContent="Color de la base (opcional)";$("sw2l").textContent="Mismo color que arriba"}
+ if(CAPAS[cur.id]&&!CAPAS[cur.id].indep){$("c1l").textContent="Color de la pieza de arriba (con su nombre)";$("c2l").textContent="Color de la base (opcional)";$("sw2l").textContent="Mismo color que arriba"}
  close3d();$("addov").hidden=false;$("addx").focus()}
 $("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.dataset.k;drawSizes();if(cur.id==="cambia")drawFil();sub();$("adderr").textContent=""});
 $("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(cur.id==="cambia"){const n=b.dataset.n;fil=fil.includes(n)?fil.filter(x=>x!==n):fil.concat(n);drawFil();sub();$("adderr").textContent="";return}
  c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent="";drawCapas()});
-$("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(CAPAS[cur.id]?"Mismo color que arriba":cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent="";drawCapas()});
+$("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(CAPAS[cur.id]&&!CAPAS[cur.id].indep?"Mismo color que arriba":cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent="";drawCapas()});
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
@@ -565,7 +566,7 @@ function nameNormal(N,txt){const CW=1024,CH=Math.round(CW*N.h/N.w),k=CW/N.w,c=do
  g.putImageData(im,0,0);return c.toDataURL("image/png")}
 async function name3d(mv,M,txt){try{if(!M.n||!mv.model)return;const m=mv.model.materials.find(x=>x.name==="nombre");if(!m||!m.normalTexture)return;m.normalTexture.setTexture(await mv.createTexture(nameNormal(M.n,txt)))}catch(e){}}
 const hexOf=n=>{const c=ALLC.find(x=>x[0]===n);return c&&c[1]};
-function paint3d(){const mv=$("mv3d"),M=cur&&MOD3D[cur.id];if(!mv||!M||!mv.model)return;const C=CAPAS[cur.id],a=c1||(C?C.def[0]:""),b=c2||(C?(c1||C.def[1]):"");
+function paint3d(){const mv=$("mv3d"),M=cur&&MOD3D[cur.id];if(!mv||!M||!mv.model)return;const C=CAPAS[cur.id],a=c1||(C?C.def[0]:""),b=c2||(C?(C.indep?C.def[1]:c1||C.def[1]):"");
  for(const [mn,k] of Object.entries(M.mat)){const h=hexOf(k===1?a:b);const m=h&&mv.model.materials.find(x=>x.name===mn);if(m)m.pbrMetallicRoughness.setBaseColorFactor(h)}}
 function close3d(){const mv=$("mv3d");if(mv)mv.remove();document.querySelector("#addov .pimg").classList.remove("is3d");$("ver3d").querySelector("span").textContent="Ver en 3D";$("ver3d").hidden=!(cur&&MOD3D[cur.id])}
 $("ver3d").onclick=()=>{if($("mv3d")){close3d();return}const M=MOD3D[cur.id];if(!M)return;const b=$("ver3d");b.querySelector("span").textContent="Cargando 3D…";track("ver_3d",{item_id:cur.id});
@@ -589,7 +590,7 @@ $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.t
 onCol("click",e=>{const b=e.target.closest(".add");if(b)openAdd(b.dataset.id)});
 /* ---------- pedido ---------- */
 const lx=l=>Math.max(0,(l.f||[]).length-nInc(byId(l.id),l.size));
-const colTxt=l=>CAPAS[l.id]?"Arriba: "+l.c1+" · Base: "+(l.c2||l.c1):l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):byId(l.id)&&byId(l.id).cat==="hogar"?"Carcasa: "+l.c1+(l.c2?" · Frente: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
+const colTxt=l=>CAPAS[l.id]&&!CAPAS[l.id].indep?"Arriba: "+l.c1+" · Base: "+(l.c2||l.c1):l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):byId(l.id)&&byId(l.id).cat==="hogar"?"Carcasa: "+l.c1+(l.c2?" · Frente: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
 const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:d.pre+d.name+(d.sizes.length>1?(d.cat==="comederos"?" talla ":d.id==="cambia"?" · ":" ")+l.size:""),sub:s&&s.price!=null?(s.price+lx(l)*FILTRO.extra)*l.q:null}};
 const cartDias=()=>Math.max(0,...cart.map(l=>byId(l.id)?diasD(byId(l.id),l.size):0));
 const plazo=(n=ENVIO.dias)=>n?"listo en "+n+" días hábiles":"hecho a pedido";
