@@ -130,6 +130,17 @@ footer a:hover{text-decoration:underline}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:42px;height:42px;border-radius:12px;border:1px solid rgba(58,43,33,.2);cursor:pointer}
 .sw button[aria-pressed=true]{outline:3px solid var(--naranja);outline-offset:2px}
+/* pack: el cliente arma su mezcla de modelos */
+.pimg.mix img.full{width:100%;object-fit:cover}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.mod{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.mod.on{border-color:var(--cacao);box-shadow:inset 0 0 0 1px var(--cacao);background:#fffaf3}
+.mod .pic{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.mod img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.mod b{display:block;font-weight:500;font-size:15px;text-align:center;margin-top:8px}
+.mod .st{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 6px}
+.mod .st button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--tinta);font:500 20px Outfit,sans-serif;cursor:pointer}
+.mod .st button:disabled,.mod .pic:disabled{cursor:default}.mod .st button:disabled{opacity:.35}
 .swl{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.4em}
 .hint{font-size:13px;color:var(--mute);margin-top:4px}
 .qty{display:flex;align-items:center;gap:8px}
@@ -236,7 +247,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
   <div class="xmas" id="xmas" hidden></div>
   <div class="doors">
     <a class="door dc" href="#comederos" data-c="comederos"><div><small>Para tu mascota</small><h2>Mascotas</h2><p>Comederos elevados con su nombre en relieve. Nuevos Acrux y Vega, con plato de acero que sale.</p><span class="go" id="n-comederos">Ver los modelos</span></div><img src="fotos/acrux.webp" alt="Comedero Acrux verde oscuro con base arena y el nombre Luna"></a>
-    <a class="door dl" href="#hogar" data-c="hogar"><div><small>Para tu casa</small><h2>Hogar</h2><p>Lámparas de luz cálida con foco LED y la nueva Radio vintage para tu Alexa.</p><span class="go" id="n-hogar">Ver los modelos</span></div><img class="ph" src="fotos/EST-002.webp" alt="Lámpara Cilíndrica encendida en una sala"></a>
+    <a class="door dl" href="#hogar" data-c="hogar"><div><small>Para tu casa</small><h2>Hogar</h2><p>Lámparas de luz cálida con foco LED, la Radio vintage para tu Alexa y las nuevas Pinzas de playa.</p><span class="go" id="n-hogar">Ver los modelos</span></div><img class="ph" src="fotos/EST-002.webp" alt="Lámpara Cilíndrica encendida en una sala"></a>
   </div>
   <div class="dest"><h2>Destacados</h2><div class="grid" id="dest"></div></div>
 </div></section>
@@ -271,10 +282,11 @@ body:has(.ov:not([hidden])) .wafix{display:none}
  <button type="button" class="ver3d" id="ver3d" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span>Ver en 3D</span></button>
  <h2 id="addt" style="margin-top:12px"></h2><p class="sub" id="adds"></p>
  <div id="sizebox"><span class="lb" id="sizel">Talla</span><div class="opts" id="sizes"></div><div class="hint" id="sizehint"></div></div>
- <span class="lb" id="c1l">Color</span><div class="sw" id="sw1"></div><div class="swl" id="sw1l">Elige un color</div>
+ <div id="mixbox" hidden><span class="lb" id="mixl"></span><div class="mods" id="mods"></div><div class="swl" id="mixn" role="status"></div></div>
+ <div id="c1box"><span class="lb" id="c1l">Color</span><div class="sw" id="sw1"></div><div class="swl" id="sw1l">Elige un color</div></div>
  <div id="c2box"><span class="lb" id="c2l">Segundo color (opcional)</span><div class="sw" id="sw2"></div><div class="swl" id="sw2l">Un solo tono</div></div>
  <div id="namebox"><label for="txt">Nombre de tu mascota *</label><input id="txt" maxlength="40" placeholder="Ej. Kuri" autocapitalize="characters"><div class="hint">En relieve en la misma pieza. Si es largo, la letra se hace más pequeña para que entre.</div></div>
- <span class="lb">Cantidad</span><div class="qty"><button type="button" id="qm" aria-label="Menos">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="Más">+</button></div>
+ <span class="lb" id="qtyl">Cantidad</span><div class="qty"><button type="button" id="qm" aria-label="Menos">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="Más">+</button></div>
  <div class="err" id="adderr"></div>
  <div class="acts"><button class="ghost" type="button" id="addx">Cancelar</button><button class="solid" type="button" id="addok">Agregar al pedido</button></div>
 </div></div>
@@ -374,7 +386,7 @@ const CAPAS={radio:{dir:"fotos/radio/",def:["Verde oscuro","Arena"],indep:true},
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
 const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila-M":99,"pila-L":129,
- "acrux-10 cm":98,"acrux-15 cm":119,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109};
+ "acrux-10 cm":98,"acrux-15 cm":119,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109,"pinzas-Única":25};
 /* Modelos que no se muestran aunque estén en el Excel (salen después del lanzamiento) */
 const OCULTOS=["base","marea","brisa"];
 /* Si tiene modelos, solo esos se muestran en Comederos (vacío = todos). */
@@ -422,9 +434,12 @@ const CATS=[
   ["panal","Panal","Capas apiladas con textura de cesta."],
   ["coral","Coral","Anillos texturizados que filtran la luz en puntos."]]},
  {id:"hogar",name:"Hogar",title:"Para tu casa,",acc:"luz y detalles en capas.",
-  perks:[["Tus colores","Eliges cada color entre 14 tonos mate."],["Foco LED cálido","Las lámparas lo incluyen, con cable e interruptor."],["Dibuja tu pared","La textura de las lámparas proyecta líneas de luz."],["Hecho a pedido","Lo imprimimos cuando lo pides."]],intro:"Lámparas que se imprimen en una sola línea continua y piezas para darle otro look a lo que ya tienes en casa.",
+  perks:[["Tus colores","Eliges cada color entre 14 tonos mate."],["Foco LED cálido","Las lámparas lo incluyen, con cable e interruptor."],["Dibuja tu pared","La textura de las lámparas proyecta líneas de luz."],["Hecho a pedido","Lo imprimimos cuando lo pides."]],intro:"Lámparas que se imprimen en una sola línea continua y piezas para darle otro look a lo que ya tienes en casa o para llevar a la playa.",
   items:[
-  ["radio","Radio vintage","Carcasa estilo radio antigua para tu Alexa Echo Dot. La rejilla deja pasar el sonido y la luz. No incluye la Alexa.",[["Única",""]],{nuevo:true,pre:""}]]}];
+  ["radio","Radio vintage","Carcasa estilo radio antigua para tu Alexa Echo Dot. La rejilla deja pasar el sonido y la luz. No incluye la Alexa.",[["Única",""]],{nuevo:true,pre:""}],
+  /* pack: piezas que trae · modelos: [foto en fotos/pinzas/, nombre]. El cliente elige la mezcla y puede repetir. */
+  ["pinzas","Pinzas de playa","Pack de 4 pinzas que sujetan tu toalla y se clavan en la arena. Tú eliges los modelos y puedes repetir.",[["Única",""]],{nuevo:true,pre:"",pack:4,
+   modelos:[["hibisco","Hibisco"],["girasol","Girasol"],["pina","Piña"],["sombrero","Sombrero"],["concha","Concha"]]}]]}];
 const COLORS=[["Neutros",[["Blanco Pure","#f7f6f2"],["Beige","#e8dcc8"],["Arena","#d9c7a7"],["Gris","#8a8a86"],["Negro","#1d1d1b"]]],
  ["Tierra",[["Marrón cacao","#5a3a2c"],["Marrón","#7a4e32"],["Verde oscuro","#2f4a3f"],["Oro","#c9a24a"]]],
  ["Acentos",[["Naranja","#e0703a"],["Rosado","#e3a1b4"],["Azul bebé","#a9c8e8"],["Violeta","#6b4e9b"],["Turquesa","#2a8c80"]]]];
@@ -501,9 +516,9 @@ function deal(d){if(d.id!=="cambia")return"";const k=d.sizes[1],f=byId("filtro")
  return `<p class="deal"><b>Pack 3 colores: S/ ${money(k.price)}</b>${k.was?` <s>S/ ${money(k.was)}</s>`:""}<br>o agrega filtros extra a S/ ${money(FILTRO.extra)}${f!=null&&f>FILTRO.extra?` (sueltos S/ ${money(f)})`:""}</p>`}
 function card(d){const p=minP(d),many=d.sizes.length>1,soon=PRONTO_M(d);
  return `<article class="card"><div class="art">${CAPAS[d.id]?capasHTML(d.id):`<img onload="imgOk(this)" src="${esc(d.photo||d.img)}" data-fb="${esc(d.img)}" onerror="imgErr(this)" alt="${esc(d.pre+d.name)}" loading="lazy">`}</div>
- <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":d.sizes[0].k==="Única"?"Talla única · ":"Talla "+esc(d.sizes[0].k)+" · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
+ <div class="body"><h3>${d.nuevo?'<span class="new">Nuevo</span>':""}${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p>${deal(d)}<span class="sizes">${d.id==="cambia"?"Incluye 1 filtro de color":d.acc?"Para la lámpara Color Cambiable":d.pack?"Pack de "+d.pack+" · "+d.modelos.length+" modelos":many?(d.cat==="lamparas"?"Tamaños ":"Tallas ")+d.sizes.map(s=>s.k).join(", "):(d.sizes[0].d?(d.cat==="lamparas"?"Medida: ":d.sizes[0].k==="Única"?"Talla única · ":"Talla "+esc(d.sizes[0].k)+" · ")+esc(d.sizes[0].d):"Tamaño único")}</span>
  <div class="row">${soon?`<span class="price q">Próximamente</span>`:p!=null?(promoD(d)?`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde ":""}<s>S/ ${money(p)}</s>S/</small>${money(dprice(p))}<span class="off">−${PROMO.pct}%</span></span>`:`<span class="price"><small>${many&&d.sizes.some(s=>s.price!==p)?"desde S/":"S/"}</small>${money(p)}</span>`):`${loading?`<span class="price sk" role="status" aria-label="Cargando precio"></span>`:`<span class="price q">Precio a consultar</span>`}`}${soon||(promoD(d)&&p!=null)?"":`<span class="eta">${diasD(d)?"Listo en "+diasD(d)+" días":"Hecho a pedido"}</span>`}</div>
- ${soon?(PRONTO(d.cat)?"":`<a class="add avisar" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola Estrato, avísame cuando salga el comedero "+d.name)}">Avísame</a>${MOD3D[d.id]?`<button class="add ver3c" type="button" data-v3="${d.id}">Ver en 3D</button>`:""}`):`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":"Elegir color"}</button>`}</div></article>`}
+ ${soon?(PRONTO(d.cat)?"":`<a class="add avisar" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola Estrato, avísame cuando salga el comedero "+d.name)}">Avísame</a>${MOD3D[d.id]?`<button class="add ver3c" type="button" data-v3="${d.id}">Ver en 3D</button>`:""}`):`<button class="add" type="button" data-id="${d.id}">${d.cat==="comederos"?"Personalizar":d.id==="cambia"?"Elegir colores":d.pack?"Elegir modelos":"Elegir color"}</button>`}</div></article>`}
 function extra(c){if(c.id==="comederos"&&SOLO_COMEDEROS.length)return"";return c.id==="comederos"?`<div class="extra"><div><h3>¿Qué talla <span class="s">elijo?</span></h3><p class="mutec">Mide desde el piso hasta su pecho, con tu mascota parada. El borde del plato debe quedar justo debajo del hocico. Si queda entre dos tallas, elige la más baja.</p></div>
  <table><thead><tr><th>Talla</th><th>Altura</th><th>Plato</th><th>Peso</th><th>Por ejemplo</th></tr></thead><tbody>${Object.entries(GUIDE).map(([k,g])=>`<tr><td><b>${k}</b></td><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join("")}</tbody></table></div>`
  :`<div class="extra"><div><h3>¿Cuál va <span class="s">contigo?</span></h3></div><p class="mutec" style="margin:0">Circular y Cilindrica son ideales para velador. Coral, Panal y Pagoda proyectan más textura en la pared. La Espiral viene en dos tamaños para combinar.</p></div>`}
@@ -527,20 +542,25 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem("estrato-cart")||"[]")}catc
 const okLine=l=>byId(l.id)&&!PRONTO_M(byId(l.id))&&byId(l.id).sizes.some(s=>s.k===l.size);
 let pend=cart.filter(l=>!okLine(l));cart=cart.filter(okLine); /* los productos nuevos del Excel se recuperan al cargar los precios */
 const save=()=>{try{localStorage.setItem("estrato-cart",JSON.stringify(cart))}catch(e){}};
-let cur=null,qty=1,c1="",c2="",size="",fil=[];
+let cur=null,qty=1,c1="",c2="",size="",fil=[],mix={};
 const swHTML=sel=>ALLC.map(([n,h])=>`<button type="button" aria-pressed="${Array.isArray(sel)?sel.includes(n):n===sel}" aria-label="${n}" title="${n}" data-n="${n}" style="background:${h}"></button>`).join("");
 function drawSizes(){$("sizes").innerHTML=cur.sizes.map(s=>`<button type="button" aria-pressed="${s.k===size}" data-k="${s.k}"><b>${s.k}</b>${s.d?" · "+esc(s.d):""}${GUIDE[s.k]&&cur.cat==="comederos"?`<span class="g">${GUIDE[s.k][2]} · ${GUIDE[s.k][3]}</span>`:""}<small>${s.price!=null?(s.was?"<s>S/ "+money(s.was)+"</s> ":"")+"S/ "+money(s.price):PQ()}</small></button>`).join("")}
+const mixN=()=>Object.values(mix).reduce((a,n)=>a+n,0),mixTxt=()=>cur.modelos.filter(([k])=>mix[k]).map(([k,n])=>mix[k]+" "+n).join(", ");
+/* se dibuja una vez al abrir; después solo cambian los números, para no perder el foco del teclado */
+function drawMix(){$("mods").innerHTML=cur.modelos.map(([k,n])=>`<div class="mod" data-m="${k}"><button type="button" class="pic" data-s="1" tabindex="-1" aria-hidden="true"><img src="fotos/${cur.id}/${k}.webp" alt=""></button><b>${n}</b><div class="st"><button type="button" data-s="-1" aria-label="Quitar ${n}">−</button><span></span><button type="button" data-s="1" aria-label="Agregar ${n}">+</button></div></div>`).join("");updMix()}
+function updMix(){const t=mixN(),f=cur.pack-t;for(const e of $("mods").children){const n=mix[e.dataset.m]||0;e.classList.toggle("on",n>0);e.querySelector(".st span").textContent=n;for(const b of e.querySelectorAll("button"))b.disabled=b.dataset.s==="1"?!f:!n}
+ $("mixn").textContent=f?(t?"Llevas "+t+" de "+cur.pack+". "+(f===1?"Falta 1.":"Faltan "+f+"."):"Toca una foto para agregarla."):"Tu pack está completo: "+mixTxt()+"."}
 const filExtra=()=>Math.max(0,fil.length-nInc(cur,size));
 function drawFil(){const n=nInc(cur,size),x=filExtra();$("sw1").innerHTML=swHTML(fil);
  $("sw1l").textContent=(fil.length?fil.join(", ")+". ":"")+(size?(fil.length<n?(n===1?"Elige el color del filtro incluido.":"Elige "+n+" colores ("+fil.length+" de "+n+")."):"")+(x?x+(x===1?" filtro extra":" filtros extra")+" a S/ "+money(FILTRO.extra)+". ":"")+"Toca más colores para sumar filtros extra a S/ "+money(FILTRO.extra)+" c/u.":"Primero elige una opción.")}
 function sub(){const s=cur.sizes.find(z=>z.k===size),pr=promoD(cur);
  if(cur.id==="cambia"&&s&&s.price!=null){const x=filExtra(),b=s.price+x*FILTRO.extra,L=cur.sizes[0].price,ds=pr?L-dprice(L):0;
   $("adds").textContent="S/ "+money(b-ds)+(ds?" con "+PROMO.pct+"% de lanzamiento en la lámpara (antes S/ "+money(b)+")":"")+(s.was?" · por separado S/ "+money(s.was+x*FILTRO.extra):"")+(x?" · incluye "+x+(x===1?" filtro extra":" filtros extra"):"")+" · "+plazo(diasD(cur,size));return}
- $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+" por unidad"):PQ())+" · "+plazo(diasD(cur,size))}
-function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat}]});qty=1;c1="";c2="";fil=[];size=cur.sizes.length===1?cur.sizes[0].k:"";
+ $("adds").textContent=(s&&s.price!=null?(pr?"S/ "+money(dprice(s.price))+" con "+PROMO.pct+"% de lanzamiento (antes S/ "+money(s.price)+")":"S/ "+money(s.price)+(cur.pack?" el pack de "+cur.pack:" por unidad")):PQ())+" · "+plazo(diasD(cur,size))}
+function openAdd(id){cur=byId(id);if(!cur)return;track("select_item",{items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat}]});qty=1;c1="";c2="";fil=[];mix={};size=cur.sizes.length===1?cur.sizes[0].k:"";
  const com=cur.cat==="comederos";$("addimg").dataset.fb=cur.img;$("addimg").className="";if(!CAPAS[cur.id])$("addimg").src=cur.photo||cur.img;$("addimg").alt=cur.name;$("addt").textContent=cur.pre+cur.name;
  $("sizebox").hidden=cur.sizes.length===1;$("sizel").textContent=com?"Talla":cur.id==="cambia"?"Opción":"Tamaño";$("sizehint").textContent=CAPAS[cur.id]&&!CAPAS[cur.id].indep?"La medida es la altura aproximada del plato desde el piso. Mide a tu mascota parada desde el piso hasta su pecho y elige la más cercana por debajo.":com?"Mide desde el piso hasta su pecho. Si queda entre dos tallas, elige la más baja.":cur.id==="cambia"?"El Pack trae la lámpara con 3 filtros para cambiar de color cuando quieras.":"";drawSizes();sub();
- $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":cur.cat==="hogar"?"Color de la carcasa":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":cur.cat==="hogar"?"Color del frente":"Color de la base";$("c2box").hidden=!!cur.acc;$("namebox").hidden=!com;
+ $("c1l").textContent=com?"Color principal":cur.id==="cambia"?"Colores de filtro":cur.acc?"Color del filtro":cur.cat==="hogar"?"Color de la carcasa":"Color de la pantalla";$("c2l").textContent=com?"Segundo color (opcional)":cur.id==="cambia"?"Color de las patas":cur.cat==="hogar"?"Color del frente":"Color de la base";$("c2box").hidden=!!cur.acc||!!cur.pack;$("c1box").hidden=!!cur.pack;$("mixbox").hidden=!cur.pack;$("qtyl").textContent=cur.pack?"Cantidad de packs":"Cantidad";document.querySelector("#addov .pimg").classList.toggle("mix",!!cur.pack);if(cur.pack){$("mixl").textContent="Elige tus "+cur.pack+" pinzas (puedes repetir)";drawMix()}$("namebox").hidden=!com;
  $("sw1").innerHTML=swHTML("");$("sw2").innerHTML=swHTML("");$("sw1l").textContent="Elige un color";if(cur.id==="cambia")drawFil();$("sw2l").textContent=com?"Un solo tono":"Elige un color";
  $("txt").value="";$("qv").textContent=qty;$("adderr").textContent="";drawCapas();
  if(CAPAS[cur.id]&&!CAPAS[cur.id].indep){$("c1l").textContent="Color de la pieza de arriba (con su nombre)";$("c2l").textContent="Color de la base (opcional)";$("sw2l").textContent="Mismo color que arriba"}
@@ -550,6 +570,7 @@ $("sw1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(cur.id==="cambia"){const n=b.dataset.n;fil=fil.includes(n)?fil.filter(x=>x!==n):fil.concat(n);drawFil();sub();$("adderr").textContent="";return}
  c1=b.dataset.n;$("sw1").innerHTML=swHTML(c1);$("sw1l").textContent=c1;$("adderr").textContent="";drawCapas()});
 $("sw2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;c2=c2===b.dataset.n?"":b.dataset.n;$("sw2").innerHTML=swHTML(c2);$("sw2l").textContent=c2||(CAPAS[cur.id]&&!CAPAS[cur.id].indep?"Mismo color que arriba":cur.cat==="comederos"?"Un solo tono":"Elige un color");$("adderr").textContent="";drawCapas()});
+$("mods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.closest(".mod").dataset.m,n=(mix[k]||0)+ +b.dataset.s;if(n<0||(b.dataset.s==="1"&&mixN()>=cur.pack))return;mix[k]=n;updMix();$("adderr").textContent=""});
 $("qm").onclick=()=>{qty=Math.max(1,qty-1);$("qv").textContent=qty};
 $("qp").onclick=()=>{qty=Math.min(20,qty+1);$("qv").textContent=qty};
 $("addx").onclick=()=>{$("addov").hidden=true};
@@ -583,15 +604,15 @@ onCol("click",e=>{const b=e.target.closest("[data-v3]");if(!b)return;const d=byI
 $("v3dx").onclick=()=>{$("v3dov").hidden=true;$("v3dbox").innerHTML=""};
 let nm3t;$("txt").addEventListener("input",()=>{clearTimeout(nm3t);nm3t=setTimeout(()=>{const mv=$("mv3d");if(mv&&cur&&MOD3D[cur.id])name3d(mv,MOD3D[cur.id],$("txt").value)},150);const g=document.querySelector("#addcapas .nm");if(g&&cur&&CAPAS[cur.id])g.outerHTML=nameSVG(cur.id,c1||CAPAS[cur.id].def[0],$("txt").value)});
 $("addok").onclick=()=>{const com=cur.cat==="comederos",txt=com?$("txt").value.trim():"";
- if(cur.id==="cambia")c1=fil.join(", ");
- const m=!size?(com?"Elige una talla.":cur.id==="cambia"?"Elige una opción: con 1 filtro o Pack 3 colores.":"Elige un tamaño."):cur.id==="cambia"&&fil.length<nInc(cur,size)?(nInc(cur,size)===1?"Elige el color del filtro.":"Elige "+nInc(cur,size)+" colores de filtro."):!c1?(com?"Elige un color.":cur.cat==="hogar"?"Elige el color de la carcasa.":"Elige el color de la pantalla."):!com&&!cur.acc&&!c2?(cur.id==="cambia"?"Elige el color de las patas.":cur.cat==="hogar"?"Elige el color del frente.":"Elige el color de la base."):com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
+ if(cur.id==="cambia")c1=fil.join(", ");if(cur.pack)c1=mixTxt();
+ const m=cur.pack?(mixN()<cur.pack?"Elige "+cur.pack+" pinzas: llevas "+mixN()+".":""):!size?(com?"Elige una talla.":cur.id==="cambia"?"Elige una opción: con 1 filtro o Pack 3 colores.":"Elige un tamaño."):cur.id==="cambia"&&fil.length<nInc(cur,size)?(nInc(cur,size)===1?"Elige el color del filtro.":"Elige "+nInc(cur,size)+" colores de filtro."):!c1?(com?"Elige un color.":cur.cat==="hogar"?"Elige el color de la carcasa.":"Elige el color de la pantalla."):!com&&!cur.acc&&!c2?(cur.id==="cambia"?"Elige el color de las patas.":cur.cat==="hogar"?"Elige el color del frente.":"Elige el color de la base."):com&&!txt?"Escribe el nombre de tu mascota.":"";if(m){$("adderr").textContent=m;return}
  const same=cart.find(l=>l.id===cur.id&&l.size===size&&l.c1===c1&&l.c2===c2&&l.txt===txt);
  if(same)same.q+=qty;else cart.push({id:cur.id,size,c1,c2,txt,q:qty,...(cur.id==="cambia"?{f:fil.slice()}:{})});save();drawCart();$("addov").hidden=true;{const pr=(cur.sizes.find(z=>z.k===size)||{}).price;track("add_to_cart",{value:pr!=null?pr*qty:undefined,items:[{item_id:cur.id,item_name:cur.pre+cur.name,item_category:cur.cat,item_variant:size,quantity:qty,price:pr!=null?pr:undefined}]})}};
 onCol("click",e=>{const b=e.target.closest(".add");if(b)openAdd(b.dataset.id)});
 /* ---------- pedido ---------- */
 const lx=l=>Math.max(0,(l.f||[]).length-nInc(byId(l.id),l.size));
-const colTxt=l=>CAPAS[l.id]&&!CAPAS[l.id].indep?"Arriba: "+l.c1+" · Base: "+(l.c2||l.c1):l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):byId(l.id)&&byId(l.id).cat==="hogar"?"Carcasa: "+l.c1+(l.c2?" · Frente: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
-const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:d.pre+d.name+(d.sizes.length>1?(d.cat==="comederos"?" talla ":d.id==="cambia"?" · ":" ")+l.size:""),sub:s&&s.price!=null?(s.price+lx(l)*FILTRO.extra)*l.q:null}};
+const colTxt=l=>byId(l.id)&&byId(l.id).pack?"Modelos: "+l.c1:CAPAS[l.id]&&!CAPAS[l.id].indep?"Arriba: "+l.c1+" · Base: "+(l.c2||l.c1):l.f?"Filtros: "+l.f.join(", ")+(lx(l)?" ("+lx(l)+" extra a S/ "+money(FILTRO.extra)+")":"")+" · Patas: "+l.c2:byId(l.id)&&byId(l.id).acc?"Color: "+l.c1:byId(l.id)&&byId(l.id).cat==="lamparas"?"Pantalla: "+l.c1+(l.c2?" · Base: "+l.c2:""):byId(l.id)&&byId(l.id).cat==="hogar"?"Carcasa: "+l.c1+(l.c2?" · Frente: "+l.c2:""):"Color: "+l.c1+(l.c2?" + "+l.c2:"");
+const line=l=>{const d=byId(l.id),s=d.sizes.find(z=>z.k===l.size);return{d,s,label:d.pre+d.name+(d.pack?" (pack de "+d.pack+")":d.sizes.length>1?(d.cat==="comederos"?" talla ":d.id==="cambia"?" · ":" ")+l.size:""),sub:s&&s.price!=null?(s.price+lx(l)*FILTRO.extra)*l.q:null}};
 const cartDias=()=>Math.max(0,...cart.map(l=>byId(l.id)?diasD(byId(l.id),l.size):0));
 const plazo=(n=ENVIO.dias)=>n?"listo en "+n+" días hábiles":"hecho a pedido";
 const isDel=()=>v("cdel")!=="Recojo";
@@ -653,7 +674,7 @@ function logOrder(){if(!API)return;try{const items=cart.map(l=>{const x=line(l);
  const P=promoCart(),total=cart.reduce((a,l)=>a+(line(l).sub||0),0)-P.monto;
  fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code,name:v("cname"),phone:v("cphone"),del:v("cdel"),addr:v("caddr"),dist:v("cdist"),ref:v("cref"),date:"",note:"[Estrato]"+(P.n?"[Promo "+PROMO.pct+"% x"+P.n+"]":"")+" "+v("cnote"),items,total})}).catch(()=>{})}catch(e){}}
 function drawPromo(){const b=$("promo"),q=PROMO.cinta?quedan():0;b.hidden=!q;if(q)b.innerHTML=`<b>Lanzamiento Estrato:</b> ${PROMO.pct}% de descuento en las primeras ${PROMO.cupos} lámparas<span class="q">${q===1?"queda 1":"quedan "+q}</span>`}
-const DESTACADOS=["acrux","vega","panal","radio"];
+const DESTACADOS=["acrux","vega","pinzas","radio"];
 function refresh(){drawPromo();for(const v of ["comederos","hogar"])$("n-"+v).textContent=(n=>n===1?"Ver el modelo":"Ver los "+n+" modelos")(DATA.filter(d=>inView(d,v)&&visible(d)&&!PRONTO(d.cat)).length);
  $("dest").innerHTML=DESTACADOS.map(byId).filter(d=>d&&visible(d)).map(card).join("");
  $("tab-comederos").innerHTML="Mascotas"+(PRONTO("comederos")?'<span class="soon">Pronto</span>':"");render();drawCart()}
