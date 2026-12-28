@@ -419,10 +419,20 @@
       "price": 27.5,
       "sku": "EST-042",
       "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 2,
+      "name": "Estaca Plata Trag",
+      "note": "",
+      "price": 26,
+      "sku": "EST-043",
+      "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "26/12/2026 17:54"
+  "updated": "28/12/2026 02:07"
 }
