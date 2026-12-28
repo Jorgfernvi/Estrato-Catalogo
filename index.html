@@ -247,7 +247,7 @@ body:has(.ov:not([hidden])) .wafix{display:none}
   <div class="xmas" id="xmas" hidden></div>
   <div class="doors">
     <a class="door dc" href="#comederos" data-c="comederos"><div><small>Para tu mascota</small><h2>Mascotas</h2><p>Comederos elevados con su nombre en relieve. Nuevos Acrux y Vega, con plato de acero que sale.</p><span class="go" id="n-comederos">Ver los modelos</span></div><img src="fotos/acrux.webp" alt="Comedero Acrux verde oscuro con base arena y el nombre Luna"></a>
-    <a class="door dl" href="#hogar" data-c="hogar"><div><small>Para tu casa</small><h2>Hogar</h2><p>Lámparas de luz cálida con foco LED, la Radio vintage para tu Alexa y las nuevas Pinzas de playa.</p><span class="go" id="n-hogar">Ver los modelos</span></div><img class="ph" src="fotos/EST-002.webp" alt="Lámpara Cilíndrica encendida en una sala"></a>
+    <a class="door dl" href="#hogar" data-c="hogar"><div><small>Para tu casa</small><h2>Hogar</h2><p>Lámparas de luz cálida con foco LED, la Radio vintage para tu Alexa y las nuevas pinzas de playa y de tragos.</p><span class="go" id="n-hogar">Ver los modelos</span></div><img class="ph" src="fotos/EST-002.webp" alt="Lámpara Cilíndrica encendida en una sala"></a>
   </div>
   <div class="dest"><h2>Destacados</h2><div class="grid" id="dest"></div></div>
 </div></section>
@@ -386,7 +386,7 @@ const CAPAS={radio:{dir:"fotos/radio/",def:["Verde oscuro","Arena"],indep:true},
 /* Precio de respaldo: se muestra si el Excel no tiene la fila o si el script de Google no responde.
    Si el Excel trae precio para ese modelo y talla, manda el del Excel. */
 const PRECIOS_BASE={"cumbre-S":79,"cumbre-M":99,"cumbre-L":129,"pila-S":79,"pila-M":99,"pila-L":129,
- "acrux-10 cm":98,"acrux-15 cm":119,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109,"pinzas-Única":30};
+ "acrux-10 cm":98,"acrux-15 cm":119,"acrux-20 cm":135,"horizonte-S":89,"horizonte-M":109,"gamuza-Única":69,"clasico-Única":109,"pinzas-Única":30,"tragos-Única":35};
 /* Modelos que no se muestran aunque estén en el Excel (salen después del lanzamiento) */
 const OCULTOS=["base","marea","brisa"];
 /* Si tiene modelos, solo esos se muestran en Comederos (vacío = todos). */
@@ -439,7 +439,9 @@ const CATS=[
   ["radio","Radio vintage","Carcasa estilo radio antigua para tu Alexa Echo Dot. La rejilla deja pasar el sonido y la luz. No incluye la Alexa.",[["Única",""]],{nuevo:true,pre:""}],
   /* pack: piezas que trae · modelos: [foto en fotos/pinzas/, nombre]. El cliente elige la mezcla y puede repetir. */
   ["pinzas","Pinzas de playa","Pack de 4 pinzas que sujetan tu toalla y se clavan en la arena. Tú eliges los modelos y puedes repetir.",[["Única",""]],{nuevo:true,pre:"",pack:4,
-   modelos:[["hibisco","Hibisco"],["girasol","Girasol"],["pina","Piña"],["sombrero","Sombrero"],["concha","Concha"]]}]]}];
+   modelos:[["hibisco","Hibisco"],["girasol","Girasol"],["pina","Piña"],["sombrero","Sombrero"],["concha","Concha"]]}],
+  ["tragos","Pinzas de tragos","Pack de 4 pinzas de playa con forma de trago: sujetan tu toalla y se clavan en la arena. Tú eliges los tragos y puedes repetir.",[["Única",""]],{nuevo:true,pre:"",pack:4,
+   modelos:[["pisco","Pisco Sour"],["chilcano","Chilcano"],["colada","Piña Colada"],["spritz","Spritz"]]}]]}];
 const COLORS=[["Neutros",[["Blanco Pure","#f7f6f2"],["Beige","#e8dcc8"],["Arena","#d9c7a7"],["Gris","#8a8a86"],["Negro","#1d1d1b"]]],
  ["Tierra",[["Marrón cacao","#5a3a2c"],["Marrón","#7a4e32"],["Verde oscuro","#2f4a3f"],["Oro","#c9a24a"]]],
  ["Acentos",[["Naranja","#e0703a"],["Rosado","#e3a1b4"],["Azul bebé","#a9c8e8"],["Violeta","#6b4e9b"],["Turquesa","#2a8c80"]]]];
