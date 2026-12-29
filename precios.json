@@ -406,7 +406,7 @@
       "days": 2,
       "name": "Radio vintage Alexa",
       "note": "",
-      "price": 85.5,
+      "price": 86,
       "sku": "EST-041",
       "stock": 0
     },
@@ -429,10 +429,20 @@
       "price": 26,
       "sku": "EST-043",
       "stock": 0
+    },
+    {
+      "cat": "Hogar y regalos",
+      "cus": false,
+      "days": 3,
+      "name": "Box 14",
+      "note": "",
+      "price": 99.5,
+      "sku": "EST-044",
+      "stock": 0
     }
   ],
   "promo": {
     "vendidas": 1
   },
-  "updated": "28/12/2026 02:07"
+  "updated": "29/12/2026 17:31"
 }
